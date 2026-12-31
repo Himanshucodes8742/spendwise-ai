@@ -1,0 +1,33 @@
+{
+  "random_state": 42,
+  "feature_columns": [
+    "user_followers",
+    "sponsored",
+    "log_user_followers",
+    "is_zero_followers",
+    "sponsored_x_log_followers"
+  ],
+  "targets": {
+    "likes": {
+      "best_model": "hist_gradient_boosting",
+      "model_path": "ml/models/likes_model.joblib",
+      "overall_test_metrics": {
+        "count": 11419,
+        "mae": 353.8311,
+        "rmse": 13580.6517,
+        "r2": 0.0161
+      }
+    },
+    "comments": {
+      "best_model": "hist_gradient_boosting",
+      "model_path": "ml/models/comments_model.joblib",
+      "overall_test_metrics": {
+        "count": 11419,
+        "mae": 19.4624,
+        "rmse": 365.09,
+        "r2": 0.0071
+      }
+    }
+  },
+  "scope_note": "Predicts expected post likes and comments only; does not predict views, reach, conversions, or ROI."
+}

@@ -1,0 +1,166 @@
+{
+  "random_state": 42,
+  "split_strategy": "GroupShuffleSplit by user_id (creator-grouped)",
+  "test_size": 0.2,
+  "dataset_split": {
+    "train_rows": 46421,
+    "test_rows": 11419,
+    "train_unique_creators": 31904,
+    "test_unique_creators": 7976,
+    "creator_overlap_count": 0,
+    "test_sponsored_rows": 5741,
+    "test_unsponsored_rows": 5678
+  },
+  "features_used": [
+    "user_followers",
+    "sponsored",
+    "log_user_followers",
+    "is_zero_followers",
+    "sponsored_x_log_followers"
+  ],
+  "excluded_features_rationale": {
+    "id_and_user_id": "Identifiers are never used as predictive features to avoid memorizing creator IDs or scraping artifacts.",
+    "creator_historical_avg_likes_and_comments": "Excluded to guarantee zero target leakage: the Zenodo CSVs contain no verified timestamp column, 58.5% of rows belong to single-post creators with no history, and creator-grouped test splits evaluate unseen creators.",
+    "creator_historical_post_count": "Excluded because post counts within the scraped Zenodo sample reflect dataset collection depth rather than an account's real Instagram post count and are unavailable at cold-start inference time."
+  },
+  "selection_criterion": "Lowest overall test MAE (RMSE as tiebreaker)",
+  "targets": {
+    "likes": {
+      "best_model": "hist_gradient_boosting",
+      "saved_model_path": "ml/models/likes_model.joblib",
+      "models": {
+        "median_baseline": {
+          "overall": {
+            "count": 11419,
+            "mae": 386.3191,
+            "rmse": 13696.4488,
+            "r2": -0.0007
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 702.3416,
+            "rmse": 19303.7966,
+            "r2": -0.0013
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 66.7902,
+            "rmse": 704.067,
+            "r2": -0.004
+          }
+        },
+        "random_forest": {
+          "overall": {
+            "count": 11419,
+            "mae": 357.9368,
+            "rmse": 13378.0281,
+            "r2": 0.0453
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 651.293,
+            "rmse": 18855.597,
+            "r2": 0.0447
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 61.3256,
+            "rmse": 671.3396,
+            "r2": 0.0872
+          }
+        },
+        "hist_gradient_boosting": {
+          "overall": {
+            "count": 11419,
+            "mae": 353.7483,
+            "rmse": 13580.5666,
+            "r2": 0.0161
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 643.3036,
+            "rmse": 19141.1686,
+            "r2": 0.0155
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 60.9802,
+            "rmse": 678.5255,
+            "r2": 0.0675
+          }
+        }
+      }
+    },
+    "comments": {
+      "best_model": "hist_gradient_boosting",
+      "saved_model_path": "ml/models/comments_model.joblib",
+      "models": {
+        "median_baseline": {
+          "overall": {
+            "count": 11419,
+            "mae": 20.1561,
+            "rmse": 366.9029,
+            "r2": -0.0028
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 36.8988,
+            "rmse": 517.1862,
+            "r2": -0.005
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.2277,
+            "rmse": 16.7253,
+            "r2": -0.015
+          }
+        },
+        "random_forest": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.6695,
+            "rmse": 364.0254,
+            "r2": 0.0129
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 36.0634,
+            "rmse": 513.1342,
+            "r2": 0.0107
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0937,
+            "rmse": 16.4639,
+            "r2": 0.0165
+          }
+        },
+        "hist_gradient_boosting": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.4585,
+            "rmse": 365.0629,
+            "r2": 0.0073
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 35.6473,
+            "rmse": 514.5975,
+            "r2": 0.0051
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0902,
+            "rmse": 16.4882,
+            "r2": 0.0136
+          }
+        }
+      }
+    }
+  },
+  "scope_and_limitations": [
+    "Models predict expected post likes and comments based solely on follower count and sponsored label.",
+    "Models do NOT predict views, reach, impressions, conversions, or ROI.",
+    "Results reflect statistical patterns in the Zenodo sample and do NOT imply sponsorship causes engagement changes."
+  ]
+}

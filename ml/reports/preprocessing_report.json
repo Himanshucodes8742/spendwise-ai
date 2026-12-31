@@ -1,0 +1,33 @@
+{
+  "raw_files_preserved": true,
+  "raw_counts": {
+    "sponsored_rows": 29425,
+    "unsponsored_rows": 28779,
+    "combined_rows": 58204
+  },
+  "cleaning_decisions": {
+    "dropped_missing_ids": 0,
+    "missing_followers_rows": 364,
+    "missing_likes_rows": 0,
+    "missing_comments_rows": 0,
+    "dropped_missing_numeric_rows": 364,
+    "dropped_negative_value_rows": 0,
+    "dropped_duplicate_post_ids": 0,
+    "zero_follower_rows_retained": 357
+  },
+  "processed_summary": {
+    "output_path": "ml/data/processed/creator_posts.csv",
+    "rows": 57840,
+    "columns": [
+      "id",
+      "user_id",
+      "user_followers",
+      "sponsored",
+      "likes",
+      "comments"
+    ],
+    "sponsored_rows": 29329,
+    "unsponsored_rows": 28511,
+    "unique_creators": 39880
+  }
+}
