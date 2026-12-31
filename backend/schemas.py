@@ -1,6 +1,8 @@
 """Pydantic request and response schemas for SpendWise AI backend."""
 
-from typing import Literal
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
@@ -111,3 +113,111 @@ class CampaignAnalyzeResponse(BaseModel):
     decision_council: list[CouncilMemberOpinion]
     model_used: str
     disclaimer: str
+
+
+class CampaignCreateRequest(BaseModel):
+    """Payload to create or replace a campaign in PostgreSQL."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    campaign_name: str = Field(..., min_length=3, max_length=200)
+    category: str = Field(default="General", min_length=1, max_length=120)
+    objective: str = Field(..., min_length=2, max_length=100)
+    product_description: str = Field(..., min_length=5, max_length=3000)
+    target_audience: str = Field(..., min_length=3, max_length=1000)
+    budget_inr: float = Field(..., gt=0, description="Total campaign budget in INR.")
+    duration: str = Field(default="30 Days", min_length=1, max_length=60)
+    creator_type: str = Field(default="Micro", min_length=1, max_length=60)
+    risk_preference: str = Field(default="Balanced", min_length=1, max_length=60)
+    instructions: str = Field(default="", max_length=2000)
+
+
+class CampaignUpdateRequest(BaseModel):
+    """Payload to update an existing campaign in PostgreSQL."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    campaign_name: str | None = Field(default=None, min_length=3, max_length=200)
+    category: str | None = Field(default=None, min_length=1, max_length=120)
+    objective: str | None = Field(default=None, min_length=2, max_length=100)
+    product_description: str | None = Field(default=None, min_length=5, max_length=3000)
+    target_audience: str | None = Field(default=None, min_length=3, max_length=1000)
+    budget_inr: float | None = Field(default=None, gt=0)
+    duration: str | None = Field(default=None, min_length=1, max_length=60)
+    creator_type: str | None = Field(default=None, min_length=1, max_length=60)
+    risk_preference: str | None = Field(default=None, min_length=1, max_length=60)
+    instructions: str | None = Field(default=None, max_length=2000)
+
+
+class MLPredictionRecord(BaseModel):
+    """Persisted ML prediction record returned from PostgreSQL."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    campaign_id: UUID
+    predicted_likes: float
+    predicted_comments: float
+    follower_count: int
+    sponsored: int
+    model_version: str
+    created_at: datetime
+
+
+class AIAnalysisRecord(BaseModel):
+    """Persisted Gemini AI analysis record returned from PostgreSQL."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    campaign_id: UUID
+    ml_prediction_id: UUID | None
+    gemini_model: str
+    analysis_json: dict[str, Any]
+    decision_council_json: list[dict[str, Any]]
+    created_at: datetime
+
+
+class CampaignRecord(BaseModel):
+    """Persisted campaign summary record."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    campaign_name: str
+    category: str
+    objective: str
+    product_description: str
+    target_audience: str
+    budget_inr: float
+    duration: str
+    creator_type: str
+    risk_preference: str
+    instructions: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class CampaignDetailRecord(CampaignRecord):
+    """Full persisted campaign with prediction and Gemini analysis history."""
+
+    ml_predictions: list[MLPredictionRecord] = Field(default_factory=list)
+    ai_analyses: list[AIAnalysisRecord] = Field(default_factory=list)
+
+
+class CampaignAnalysisCreateRequest(BaseModel):
+    """Input to run and persist ML + Gemini analysis for a stored campaign."""
+
+    user_followers: StrictInt = Field(..., ge=0)
+    sponsored: Literal[0, 1]
+    ml_prediction_id: UUID | None = None
+
+    _validate_sponsored = field_validator("sponsored", mode="before")(_reject_boolean)
+
+
+class CampaignAnalysisPersistedResponse(BaseModel):
+    """Response when running and persisting an AI analysis for a campaign."""
+
+    prediction: MLPredictionRecord
+    analysis_record: AIAnalysisRecord
+    ai_response: CampaignAnalyzeResponse

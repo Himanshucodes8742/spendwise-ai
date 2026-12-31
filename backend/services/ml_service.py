@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 from typing import Any
 
@@ -95,6 +96,20 @@ class MLModelService:
             "predicted_likes": predicted_likes,
             "predicted_comments": predicted_comments,
         }
+
+    def get_model_version(self) -> str:
+        """Return active model identifier string from ml/models/model_metadata.json."""
+        meta_path = MODELS_DIR / "model_metadata.json"
+        if meta_path.exists():
+            try:
+                data = json.loads(meta_path.read_text(encoding="utf-8"))
+                targets = data.get("targets", {})
+                likes_m = targets.get("likes", {}).get("best_model", "unknown")
+                comments_m = targets.get("comments", {}).get("best_model", "unknown")
+                return f"likes:{likes_m}|comments:{comments_m}"
+            except Exception:
+                pass
+        return "hist_gradient_boosting"
 
 
 ml_service = MLModelService()
