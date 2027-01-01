@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { SparklesIcon } from './Icons'
+import { useId, useState } from 'react'
 import {
   API_BASE_URL,
   predictEngagement,
   validatePredictionInputs,
 } from '../utils/api'
+import AnimatedNumber from './AnimatedNumber'
+import { SparklesIcon } from './Icons'
 
 const FOLLOWER_PRESETS = [
   { label: '0', value: '0' },
@@ -25,6 +26,8 @@ export default function MLPredictionPanel({
   subtitle = 'Live scikit-learn inference via POST /api/ml/predict',
   compact = false,
 }) {
+  const inputId = useId()
+  const errorId = useId()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -56,33 +59,32 @@ export default function MLPredictionPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="sw-panel border-t-4 border-t-cyan-500 p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-violet-100 pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-              <SparklesIcon className="h-3 w-3" />
-              <span>ML-Generated Estimate</span>
+            <h3 className="text-base font-bold text-[#100D24]">{title}</h3>
+            <span className="inline-flex items-center gap-1 rounded border border-cyan-200 bg-cyan-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-800">
+              Zenodo V2 ML
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
+          <p className="mt-1 text-xs text-slate-600">{subtitle}</p>
         </div>
 
         <button
           type="button"
           onClick={handlePredict}
           disabled={loading}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-700 to-violet-700 px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         >
           {loading ? (
             <>
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              <span>Predicting...</span>
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+              <span>Predicting…</span>
             </>
           ) : (
             <>
-              <SparklesIcon className="h-4 w-4" />
+              <SparklesIcon className="h-4 w-4 text-cyan-200" />
               <span>Predict Engagement</span>
             </>
           )}
@@ -92,48 +94,52 @@ export default function MLPredictionPanel({
       {/* Interactive Inputs */}
       <div className={`mt-4 grid gap-4 ${compact ? 'sm:grid-cols-2' : 'md:grid-cols-2'}`}>
         <div>
-          <label
-            htmlFor={`ml-followers-${title.replace(/\s+/g, '-').toLowerCase()}`}
-            className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
-          >
+          <label htmlFor={inputId} className="block text-xs font-semibold text-slate-800">
             Influencer Followers
           </label>
           <input
-            id={`ml-followers-${title.replace(/\s+/g, '-').toLowerCase()}`}
+            id={inputId}
             type="number"
             min="0"
             step="1"
+            inputMode="numeric"
             value={followers}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? errorId : undefined}
             onChange={(e) => {
               setError('')
               onFollowersChange?.(e.target.value)
             }}
-            placeholder="e.g., 25000"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
+            placeholder="e.g. 25000…"
+            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-cyan-600"
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {FOLLOWER_PRESETS.map((preset) => (
-              <button
-                key={preset.value}
-                type="button"
-                onClick={() => {
-                  setError('')
-                  onFollowersChange?.(preset.value)
-                }}
-                className={`cursor-pointer rounded-lg border px-2 py-0.5 text-[11px] font-medium transition ${
-                  String(followers) === preset.value
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
+            {FOLLOWER_PRESETS.map((preset) => {
+              const active = String(followers) === preset.value
+              return (
+                <button
+                  key={preset.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setError('')
+                    onFollowersChange?.(preset.value)
+                  }}
+                  className={`min-h-[30px] cursor-pointer rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
+                    active
+                      ? 'border-cyan-600 bg-cyan-50 text-cyan-900'
+                      : 'border-slate-200 bg-[#F7F5FC] text-slate-700 hover:bg-violet-50'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              )
+            })}
           </div>
         </div>
 
         <div>
-          <span className="block text-xs font-semibold tracking-wide text-slate-600 uppercase">
+          <span className="block text-xs font-semibold text-slate-800">
             Post Sponsorship Type
           </span>
           <div className="mt-1.5 grid grid-cols-2 gap-2.5">
@@ -146,19 +152,18 @@ export default function MLPredictionPanel({
                 <button
                   key={option.value}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => {
                     setError('')
                     onSponsoredChange?.(option.value)
                   }}
-                  className={`cursor-pointer rounded-xl border p-2.5 text-left transition ${
+                  className={`min-h-[44px] cursor-pointer rounded-lg border p-2.5 text-left transition-colors ${
                     selected
-                      ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-violet-600 bg-violet-50 ring-1 ring-violet-600'
+                      : 'border-slate-200 bg-white hover:border-violet-300 hover:bg-[#F7F5FC]'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-slate-900">
-                    {option.label}
-                  </div>
+                  <div className="text-xs font-semibold text-slate-900">{option.label}</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">{option.hint}</div>
                 </button>
               )
@@ -167,72 +172,67 @@ export default function MLPredictionPanel({
         </div>
       </div>
 
-      {/* Error / Backend Disconnected Banner */}
+      {/* Error Banner */}
       {error && (
         <div
+          id={errorId}
           role="alert"
-          className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
+          className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900"
         >
           <div>{error}</div>
-          <div className="mt-1 text-[11px] text-rose-600">
-            Endpoint: <code>{API_BASE_URL}/api/ml/predict</code>
+          <div className="mt-1 text-[11px] text-rose-700">
+            Verify FastAPI is running at <code className="font-mono">{API_BASE_URL}/api/ml/predict</code>.
           </div>
         </div>
       )}
 
       {/* Prediction Results */}
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2" aria-live="polite">
+        <div className="rounded-xl border border-cyan-200 bg-gradient-to-br from-white to-cyan-50/70 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-              Predicted Likes
-            </span>
-            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+            <span className="text-xs font-semibold text-cyan-900">Predicted Likes</span>
+            <span className="rounded bg-cyan-100/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-900">
               ML Output
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-            {prediction ? prediction.predicted_likes.toLocaleString('en-IN') : '—'}
+          <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-[#100D24] tabular-nums">
+            {prediction ? <AnimatedNumber value={prediction.predicted_likes} /> : '—'}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-600">
             {prediction
-              ? `For ${prediction.inputs.user_followers.toLocaleString('en-IN')} followers · ${
-                  prediction.inputs.sponsored === 1 ? 'Sponsored (1)' : 'Unsponsored (0)'
-                }`
-              : 'Click "Predict Engagement" to query FastAPI'}
+              ? `${prediction.inputs.user_followers.toLocaleString('en-IN')} followers (${
+                  prediction.inputs.sponsored === 1 ? 'Sponsored' : 'Unsponsored'
+                })`
+              : 'Click Predict Engagement for live inference'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
+        <div className="rounded-xl border border-violet-200 bg-gradient-to-br from-white to-violet-50/70 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-              Predicted Comments
-            </span>
-            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+            <span className="text-xs font-semibold text-violet-900">Predicted Comments</span>
+            <span className="rounded bg-violet-100/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-violet-900">
               ML Output
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-            {prediction ? prediction.predicted_comments.toLocaleString('en-IN') : '—'}
+          <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-[#100D24] tabular-nums">
+            {prediction ? <AnimatedNumber value={prediction.predicted_comments} /> : '—'}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-600">
             {prediction
-              ? `Updated ${new Date(prediction.fetchedAt).toLocaleTimeString('en-IN', {
+              ? `Updated ${new Intl.DateTimeFormat('en-IN', {
                   hour: '2-digit',
                   minute: '2-digit',
                   second: '2-digit',
-                })}`
-              : 'Calculated live by HistGradientBoosting model'}
+                }).format(new Date(prediction.fetchedAt))}`
+              : 'Calculated live by HistGradientBoosting'}
           </p>
         </div>
       </div>
 
       {/* Model Scope Disclaimer */}
-      <p className="mt-4 rounded-xl border border-amber-200/70 bg-amber-50/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-900">
-        <span className="font-semibold">Model Scope:</span> Predicts expected post{' '}
-        <span className="font-semibold">likes and comments</span> from follower count
-        and sponsorship status only. Does not predict views, reach, conversions, or
-        ROI.
+      <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-950">
+        <span className="font-semibold">Model Scope:</span> Predicts expected single-post{' '}
+        <span className="font-semibold">likes and comments</span> from follower count and sponsorship status only. Does not predict views, reach, conversions, or ROI.
       </p>
     </div>
   )
