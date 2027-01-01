@@ -1,0 +1,892 @@
+{
+  "random_state": 42,
+  "training_mode": "Single-threaded (n_jobs=1), memory-bounded",
+  "split_strategy": "GroupShuffleSplit (80/20) + 5-fold GroupKFold by user_id",
+  "chronological_validation": {
+    "supported": false,
+    "reason": "Neither Zenodo nor InfluEmo provides verified post timestamps."
+  },
+  "influemo_merge_decision": {
+    "merged_with_zenodo": false,
+    "reason": "InfluEmo provides isolated word tokens without user_id, user_followers, comments, or sponsorship labels; kept as a separate Phase 2 Content & Emotion Intelligence module."
+  },
+  "v1_preserved": true,
+  "targets": {
+    "likes": {
+      "v1_preserved_model": {
+        "path": "ml/models/likes_model.joblib",
+        "evaluation": {
+          "overall": {
+            "count": 11419,
+            "mae": 353.7483,
+            "rmse": 13580.5666,
+            "rmsle": 1.4731,
+            "r2": 0.0161
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 643.3036,
+            "rmse": 19141.1686,
+            "rmsle": 1.5954,
+            "r2": 0.0155
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 60.9802,
+            "rmse": 678.5255,
+            "rmsle": 1.3381,
+            "r2": 0.0675
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 47.4259,
+              "rmse": 130.3733,
+              "rmsle": 1.241,
+              "r2": 0.1018
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 352.2786,
+              "rmse": 852.971,
+              "rmsle": 1.4022,
+              "r2": -0.0145
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1734.6909,
+              "rmse": 4101.7392,
+              "rmsle": 4.0876,
+              "r2": 0.1047
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 24799.9644,
+              "rmse": 150995.563,
+              "rmsle": 1.599,
+              "r2": -0.0138
+            }
+          }
+        }
+      },
+      "v2_selected_model": "hgb_log1p_regularized",
+      "v2_saved_path": "ml/models/v2/likes_v2_model.joblib",
+      "delta_vs_v1": {
+        "mae_change": 0.1179,
+        "rmse_change": -0.6166,
+        "rmsle_change": -0.001,
+        "r2_change": 0.0001
+      },
+      "selection_rationale": "Selected by lowest 5-fold creator-grouped CV RMSLE with MAE tiebreaker to avoid overfitting single-split extreme outliers.",
+      "candidates": {
+        "median_baseline": {
+          "overall": {
+            "count": 11419,
+            "mae": 386.3191,
+            "rmse": 13696.4488,
+            "rmsle": 1.9454,
+            "r2": -0.0007
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 702.3416,
+            "rmse": 19303.7966,
+            "rmsle": 2.1802,
+            "r2": -0.0013
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 66.7902,
+            "rmse": 704.067,
+            "rmsle": 1.6748,
+            "r2": -0.004
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 55.7994,
+              "rmse": 142.8435,
+              "rmsle": 1.5957,
+              "r2": -0.0782
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 458.037,
+              "rmse": 961.2368,
+              "rmsle": 2.6271,
+              "r2": -0.2884
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1755.5748,
+              "rmse": 4669.9799,
+              "rmsle": 3.5621,
+              "r2": -0.1605
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 25982.4674,
+              "rmse": 152201.4032,
+              "rmsle": 5.5298,
+              "r2": -0.03
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 269.776,
+            "cv_mae_std": 38.2348,
+            "cv_rmsle_mean": 1.9081,
+            "cv_rmsle_std": 0.0305,
+            "cv_r2_mean": -0.0129
+          }
+        },
+        "random_forest_log1p": {
+          "overall": {
+            "count": 11419,
+            "mae": 357.9368,
+            "rmse": 13378.0281,
+            "rmsle": 1.508,
+            "r2": 0.0453
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 651.293,
+            "rmse": 18855.597,
+            "rmsle": 1.6532,
+            "r2": 0.0447
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 61.3256,
+            "rmse": 671.3396,
+            "rmsle": 1.3453,
+            "r2": 0.0872
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 47.2215,
+              "rmse": 129.8814,
+              "rmsle": 1.241,
+              "r2": 0.1086
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 355.4236,
+              "rmse": 855.672,
+              "rmsle": 1.4098,
+              "r2": -0.0209
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1962.8183,
+              "rmse": 4201.7247,
+              "rmsle": 4.4161,
+              "r2": 0.0606
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 24239.189,
+              "rmse": 148721.4777,
+              "rmsle": 1.5122,
+              "r2": 0.0165
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 219.8029,
+            "cv_mae_std": 24.3631,
+            "cv_rmsle_mean": 1.2872,
+            "cv_rmsle_std": 0.0338,
+            "cv_r2_mean": 0.2634
+          }
+        },
+        "extra_trees_log1p": {
+          "overall": {
+            "count": 11419,
+            "mae": 352.3898,
+            "rmse": 13394.1338,
+            "rmsle": 1.4823,
+            "r2": 0.043
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 640.2047,
+            "rmse": 18877.4303,
+            "rmsle": 1.6089,
+            "r2": 0.0424
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 61.3814,
+            "rmse": 696.3293,
+            "rmsle": 1.3422,
+            "r2": 0.0179
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 47.2618,
+              "rmse": 130.1704,
+              "rmsle": 1.239,
+              "r2": 0.1046
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 354.7419,
+              "rmse": 855.2311,
+              "rmsle": 1.399,
+              "r2": -0.0199
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1780.2975,
+              "rmse": 4137.7353,
+              "rmsle": 4.1948,
+              "r2": 0.089
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 24394.2942,
+              "rmse": 148909.5179,
+              "rmsle": 1.592,
+              "r2": 0.0141
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 222.7172,
+            "cv_mae_std": 31.3548,
+            "cv_rmsle_mean": 1.283,
+            "cv_rmsle_std": 0.0318,
+            "cv_r2_mean": 0.2271
+          }
+        },
+        "hgb_log1p_squared": {
+          "overall": {
+            "count": 11419,
+            "mae": 353.7483,
+            "rmse": 13580.5666,
+            "rmsle": 1.4731,
+            "r2": 0.0161
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 643.3036,
+            "rmse": 19141.1686,
+            "rmsle": 1.5954,
+            "r2": 0.0155
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 60.9802,
+            "rmse": 678.5255,
+            "rmsle": 1.3381,
+            "r2": 0.0675
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 47.4259,
+              "rmse": 130.3733,
+              "rmsle": 1.241,
+              "r2": 0.1018
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 352.2786,
+              "rmse": 852.971,
+              "rmsle": 1.4022,
+              "r2": -0.0145
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1734.6909,
+              "rmse": 4101.7392,
+              "rmsle": 4.0876,
+              "r2": 0.1047
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 24799.9644,
+              "rmse": 150995.563,
+              "rmsle": 1.599,
+              "r2": -0.0138
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 224.491,
+            "cv_mae_std": 31.0466,
+            "cv_rmsle_mean": 1.276,
+            "cv_rmsle_std": 0.0268,
+            "cv_r2_mean": 0.2104
+          }
+        },
+        "hgb_log1p_regularized": {
+          "overall": {
+            "count": 11419,
+            "mae": 353.8662,
+            "rmse": 13579.95,
+            "rmsle": 1.4721,
+            "r2": 0.0162
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 643.4514,
+            "rmse": 19140.2074,
+            "rmsle": 1.5933,
+            "r2": 0.0156
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 61.068,
+            "rmse": 681.1177,
+            "rmsle": 1.3384,
+            "r2": 0.0604
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 47.4534,
+              "rmse": 130.4086,
+              "rmsle": 1.2407,
+              "r2": 0.1013
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 352.0952,
+              "rmse": 853.0174,
+              "rmsle": 1.3989,
+              "r2": -0.0146
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1732.0028,
+              "rmse": 4100.5663,
+              "rmsle": 4.0833,
+              "r2": 0.1053
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 24827.4769,
+              "rmse": 150988.8183,
+              "rmsle": 1.6065,
+              "r2": -0.0137
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 224.0787,
+            "cv_mae_std": 31.0132,
+            "cv_rmsle_mean": 1.2725,
+            "cv_rmsle_std": 0.0277,
+            "cv_r2_mean": 0.2096
+          }
+        },
+        "hgb_log1p_abs": {
+          "overall": {
+            "count": 11419,
+            "mae": 358.1543,
+            "rmse": 13563.8975,
+            "rmsle": 1.4788,
+            "r2": 0.0185
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 651.5746,
+            "rmse": 19117.2201,
+            "rmsle": 1.602,
+            "r2": 0.018
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 61.4784,
+            "rmse": 690.5269,
+            "rmsle": 1.3428,
+            "r2": 0.0342
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 47.3596,
+              "rmse": 129.0093,
+              "rmsle": 1.2444,
+              "r2": 0.1205
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 348.8209,
+              "rmse": 838.2254,
+              "rmsle": 1.3973,
+              "r2": 0.0203
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 1744.0259,
+              "rmse": 4037.018,
+              "rmsle": 4.1194,
+              "r2": 0.1328
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 25373.6853,
+              "rmse": 150819.094,
+              "rmsle": 1.6971,
+              "r2": -0.0114
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 224.6618,
+            "cv_mae_std": 33.1023,
+            "cv_rmsle_mean": 1.2778,
+            "cv_rmsle_std": 0.0261,
+            "cv_r2_mean": 0.2191
+          }
+        }
+      }
+    },
+    "comments": {
+      "v1_preserved_model": {
+        "path": "ml/models/comments_model.joblib",
+        "evaluation": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.4585,
+            "rmse": 365.0629,
+            "rmsle": 1.1968,
+            "r2": 0.0073
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 35.6473,
+            "rmse": 514.5975,
+            "rmsle": 1.439,
+            "r2": 0.0051
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0902,
+            "rmse": 16.4882,
+            "rmsle": 0.8871,
+            "r2": 0.0136
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.0836,
+              "rmse": 23.1658,
+              "rmsle": 1.0392,
+              "r2": 0.0176
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 31.6624,
+              "rmse": 89.3965,
+              "rmsle": 1.5123,
+              "r2": -0.0661
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 138.9144,
+              "rmse": 1562.4005,
+              "rmsle": 2.2269,
+              "r2": -0.0048
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 592.9063,
+              "rmse": 2274.1153,
+              "rmsle": 2.2572,
+              "r2": -0.0484
+            }
+          }
+        }
+      },
+      "v2_selected_model": "hgb_log1p_regularized",
+      "v2_saved_path": "ml/models/v2/comments_v2_model.joblib",
+      "delta_vs_v1": {
+        "mae_change": -0.0142,
+        "rmse_change": 0.0017,
+        "rmsle_change": -0.0026,
+        "r2_change": 0.0
+      },
+      "selection_rationale": "Selected by lowest 5-fold creator-grouped CV RMSLE with MAE tiebreaker to avoid overfitting single-split extreme outliers.",
+      "candidates": {
+        "median_baseline": {
+          "overall": {
+            "count": 11419,
+            "mae": 20.1561,
+            "rmse": 366.9029,
+            "rmsle": 1.5125,
+            "r2": -0.0028
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 36.8988,
+            "rmse": 517.1862,
+            "rmsle": 1.9195,
+            "r2": -0.005
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.2277,
+            "rmse": 16.7253,
+            "rmsle": 0.9356,
+            "r2": -0.015
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.3252,
+              "rmse": 23.9724,
+              "rmsle": 1.1943,
+              "r2": -0.052
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 34.7336,
+              "rmse": 93.165,
+              "rmsle": 2.3211,
+              "r2": -0.1579
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 139.6627,
+              "rmse": 1564.8347,
+              "rmsle": 2.4566,
+              "r2": -0.0079
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 595.9457,
+              "rmse": 2299.4771,
+              "rmsle": 3.8949,
+              "r2": -0.072
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 14.7583,
+            "cv_mae_std": 1.8493,
+            "cv_rmsle_mean": 1.4786,
+            "cv_rmsle_std": 0.0157,
+            "cv_r2_mean": -0.0182
+          }
+        },
+        "random_forest_log1p": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.6695,
+            "rmse": 364.0254,
+            "rmsle": 1.2186,
+            "r2": 0.0129
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 36.0634,
+            "rmse": 513.1342,
+            "rmsle": 1.4747,
+            "r2": 0.0107
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0937,
+            "rmse": 16.4639,
+            "rmsle": 0.8875,
+            "r2": 0.0165
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.1081,
+              "rmse": 23.1599,
+              "rmsle": 1.0447,
+              "r2": 0.0182
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 31.6465,
+              "rmse": 89.2894,
+              "rmsle": 1.5045,
+              "r2": -0.0636
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 142.2731,
+              "rmse": 1561.835,
+              "rmsle": 2.4858,
+              "r2": -0.0041
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 601.5504,
+              "rmse": 2255.2543,
+              "rmsle": 2.3066,
+              "r2": -0.0311
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 13.7119,
+            "cv_mae_std": 1.6477,
+            "cv_rmsle_mean": 1.1395,
+            "cv_rmsle_std": 0.0194,
+            "cv_r2_mean": 0.0433
+          }
+        },
+        "extra_trees_log1p": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.5109,
+            "rmse": 364.1223,
+            "rmsle": 1.2083,
+            "r2": 0.0124
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 35.7368,
+            "rmse": 513.2667,
+            "rmsle": 1.4575,
+            "r2": 0.0102
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.1048,
+            "rmse": 16.5954,
+            "rmsle": 0.8877,
+            "r2": 0.0007
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.1135,
+              "rmse": 23.1651,
+              "rmsle": 1.0459,
+              "r2": 0.0177
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 31.6901,
+              "rmse": 89.2944,
+              "rmsle": 1.5106,
+              "r2": -0.0637
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 139.4409,
+              "rmse": 1562.2325,
+              "rmsle": 2.323,
+              "r2": -0.0046
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 593.491,
+              "rmse": 2255.926,
+              "rmsle": 2.2864,
+              "r2": -0.0317
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 13.7533,
+            "cv_mae_std": 1.7755,
+            "cv_rmsle_mean": 1.1379,
+            "cv_rmsle_std": 0.0188,
+            "cv_r2_mean": 0.0394
+          }
+        },
+        "hgb_log1p_squared": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.4585,
+            "rmse": 365.0629,
+            "rmsle": 1.1968,
+            "r2": 0.0073
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 35.6473,
+            "rmse": 514.5975,
+            "rmsle": 1.439,
+            "r2": 0.0051
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0902,
+            "rmse": 16.4882,
+            "rmsle": 0.8871,
+            "r2": 0.0136
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.0836,
+              "rmse": 23.1658,
+              "rmsle": 1.0392,
+              "r2": 0.0176
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 31.6624,
+              "rmse": 89.3965,
+              "rmsle": 1.5123,
+              "r2": -0.0661
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 138.9144,
+              "rmse": 1562.4005,
+              "rmsle": 2.2269,
+              "r2": -0.0048
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 592.9063,
+              "rmse": 2274.1153,
+              "rmsle": 2.2572,
+              "r2": -0.0484
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 13.7627,
+            "cv_mae_std": 1.8339,
+            "cv_rmsle_mean": 1.1321,
+            "cv_rmsle_std": 0.0164,
+            "cv_r2_mean": 0.0421
+          }
+        },
+        "hgb_log1p_regularized": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.4443,
+            "rmse": 365.0646,
+            "rmsle": 1.1942,
+            "r2": 0.0073
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 35.6192,
+            "rmse": 514.5995,
+            "rmsle": 1.4346,
+            "r2": 0.0051
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0899,
+            "rmse": 16.4959,
+            "rmsle": 0.8871,
+            "r2": 0.0127
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.071,
+              "rmse": 23.1822,
+              "rmsle": 1.0365,
+              "r2": 0.0163
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 31.6413,
+              "rmse": 89.3804,
+              "rmsle": 1.5091,
+              "r2": -0.0657
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 138.8621,
+              "rmse": 1562.4067,
+              "rmsle": 2.2246,
+              "r2": -0.0048
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 593.0241,
+              "rmse": 2274.1231,
+              "rmsle": 2.259,
+              "r2": -0.0485
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 13.7469,
+            "cv_mae_std": 1.8155,
+            "cv_rmsle_mean": 1.129,
+            "cv_rmsle_std": 0.0156,
+            "cv_r2_mean": 0.0421
+          }
+        },
+        "hgb_log1p_abs": {
+          "overall": {
+            "count": 11419,
+            "mae": 19.4806,
+            "rmse": 364.8151,
+            "rmsle": 1.2685,
+            "r2": 0.0086
+          },
+          "sponsored": {
+            "count": 5741,
+            "mae": 35.778,
+            "rmse": 514.2405,
+            "rmsle": 1.4784,
+            "r2": 0.0065
+          },
+          "unsponsored": {
+            "count": 5678,
+            "mae": 3.0023,
+            "rmse": 16.7145,
+            "rmsle": 1.0131,
+            "r2": -0.0137
+          },
+          "by_follower_tier": {
+            "Nano (<10K)": {
+              "count": 9232,
+              "mae": 6.0084,
+              "rmse": 23.285,
+              "rmsle": 1.1311,
+              "r2": 0.0075
+            },
+            "Micro (10K-100K)": {
+              "count": 1674,
+              "mae": 31.5936,
+              "rmse": 88.8851,
+              "rmsle": 1.5096,
+              "r2": -0.0539
+            },
+            "Mid-tier (100K-500K)": {
+              "count": 421,
+              "mae": 140.2716,
+              "rmse": 1562.0938,
+              "rmsle": 2.3128,
+              "r2": -0.0044
+            },
+            "Macro (500K+)": {
+              "count": 92,
+              "mae": 598.2331,
+              "rmse": 2270.3824,
+              "rmsle": 2.3251,
+              "r2": -0.045
+            }
+          },
+          "group_cv_5fold": {
+            "cv_folds": 5,
+            "cv_mae_mean": 13.6496,
+            "cv_mae_std": 1.8275,
+            "cv_rmsle_mean": 1.1838,
+            "cv_rmsle_std": 0.0178,
+            "cv_r2_mean": 0.0491
+          }
+        }
+      }
+    }
+  },
+  "resource_usage": {
+    "peak_rss_mib": 258.84,
+    "target_limit_mib": 768.0,
+    "within_768_mib_budget": true,
+    "elapsed_seconds": 61.6
+  }
+}

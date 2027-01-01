@@ -11,10 +11,10 @@ import {
 export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon, status: 'live' },
   { id: 'builder', label: 'Campaign Builder', icon: BuilderIcon, status: 'live' },
-  { id: 'creators', label: 'Creator Intelligence', icon: CreatorsIcon, status: 'soon' },
+  { id: 'creators', label: 'Content Intelligence', icon: CreatorsIcon, status: 'live' },
+  { id: 'simulator', label: 'Portfolio Simulator', icon: SimulatorIcon, status: 'live' },
   { id: 'council', label: 'AI Decision Council', icon: CouncilIcon, status: 'live' },
-  { id: 'simulator', label: 'Campaign Simulator', icon: SimulatorIcon, status: 'soon' },
-  { id: 'reports', label: 'Reports', icon: ReportsIcon, status: 'soon' },
+  { id: 'reports', label: 'Reports', icon: ReportsIcon, status: 'live' },
 ]
 
 export default function Sidebar({

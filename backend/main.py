@@ -13,6 +13,7 @@ if str(BACKEND_DIR) not in sys.path:
 from database import DatabaseConfigError, DatabaseConnectionError, check_db_health, reset_db_cache
 from routers.ai import router as ai_router
 from routers.campaigns import router as campaigns_router
+from routers.intelligence import router as intelligence_router
 from routers.ml import router as ml_router
 from services.ml_service import ml_service
 
@@ -42,6 +43,7 @@ app.add_middleware(
 app.include_router(ml_router)
 app.include_router(ai_router)
 app.include_router(campaigns_router)
+app.include_router(intelligence_router)
 
 
 @app.exception_handler(DatabaseConfigError)

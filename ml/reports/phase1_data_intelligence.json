@@ -1,0 +1,289 @@
+{
+  "zenodo": {
+    "raw_sponsored": {
+      "path": "ml/data/raw/zenodo/sponsored_posts.csv",
+      "rows": 29425,
+      "columns": [
+        "user_id",
+        "user_followers",
+        "likes",
+        "comments",
+        "id"
+      ],
+      "dtypes": {
+        "user_id": "string",
+        "user_followers": "float64",
+        "likes": "int64",
+        "comments": "int64",
+        "id": "string"
+      },
+      "missing_values": {
+        "user_id": 0,
+        "user_followers": 96,
+        "likes": 0,
+        "comments": 0,
+        "id": 0
+      },
+      "unique_creators": 16626
+    },
+    "raw_unsponsored": {
+      "path": "ml/data/raw/zenodo/unsponsored_posts.csv",
+      "rows": 28779,
+      "columns": [
+        "user_id",
+        "user_followers",
+        "likes",
+        "comments",
+        "id"
+      ],
+      "dtypes": {
+        "user_id": "string",
+        "user_followers": "float64",
+        "likes": "int64",
+        "comments": "int64",
+        "id": "string"
+      },
+      "missing_values": {
+        "user_id": 0,
+        "user_followers": 268,
+        "likes": 0,
+        "comments": 0,
+        "id": 0
+      },
+      "unique_creators": 23573
+    },
+    "processed": {
+      "path": "ml/data/processed/creator_posts.csv",
+      "rows": 57840,
+      "columns": [
+        "id",
+        "user_id",
+        "user_followers",
+        "sponsored",
+        "likes",
+        "comments"
+      ],
+      "dtypes": {
+        "id": "string",
+        "user_id": "string",
+        "user_followers": "int64",
+        "sponsored": "int64",
+        "likes": "int64",
+        "comments": "int64"
+      },
+      "missing_values": {
+        "id": 0,
+        "user_id": 0,
+        "user_followers": 0,
+        "sponsored": 0,
+        "likes": 0,
+        "comments": 0
+      },
+      "duplicate_post_ids": 0,
+      "unique_creators": 39880,
+      "sponsorship_distribution": {
+        "sponsored_1": 29329,
+        "unsponsored_0": 28511
+      },
+      "engagement_targets_available": [
+        "likes",
+        "comments"
+      ],
+      "has_creator_id": true,
+      "has_timestamp": false,
+      "has_sponsorship_label": true
+    }
+  },
+  "influemo": {
+    "total_files": 4,
+    "total_token_rows": 1859046,
+    "total_hidden_likes_tokens": 305570,
+    "granularity": "Individual word tokens (sequential WordIndex 1..N per file, no post ID)",
+    "precomputed_emotion_sentiment_entropy": false,
+    "categories": {
+      "AI": {
+        "category": "AI",
+        "path": "ml/data/raw/influemo/AI_Tokens.txt",
+        "size_bytes": 18379141,
+        "rows": 864749,
+        "columns": [
+          "WordIndex",
+          "likesCount",
+          "word"
+        ],
+        "dtypes": {
+          "WordIndex": "int64",
+          "likesCount": "int64",
+          "word": "str"
+        },
+        "missing_values": {
+          "WordIndex": 0,
+          "likesCount": 0,
+          "word": 0
+        },
+        "duplicate_rows": 0,
+        "duplicate_word_tokens": 809041,
+        "unique_tokens": 55708,
+        "word_index_min": 1,
+        "word_index_max": 864749,
+        "word_index_resets": 0,
+        "approx_likes_count_runs": 12921,
+        "hidden_or_negative_likes_tokens": 47590,
+        "zero_likes_tokens": 1259,
+        "valid_likes_summary": {
+          "count": 817159,
+          "min": 0.0,
+          "median": 716.0,
+          "p95": 22467.0,
+          "max": 1138326.0
+        },
+        "has_creator_id": false,
+        "has_timestamp": false,
+        "has_sponsorship_label": false,
+        "has_precomputed_emotion_columns": false
+      },
+      "Climate": {
+        "category": "Climate",
+        "path": "ml/data/raw/influemo/Climate_Tokens.csv",
+        "size_bytes": 7965208,
+        "rows": 379972,
+        "columns": [
+          "WordIndex",
+          "likesCount",
+          "word"
+        ],
+        "dtypes": {
+          "WordIndex": "int64",
+          "likesCount": "int64",
+          "word": "str"
+        },
+        "missing_values": {
+          "WordIndex": 0,
+          "likesCount": 0,
+          "word": 0
+        },
+        "duplicate_rows": 0,
+        "duplicate_word_tokens": 350691,
+        "unique_tokens": 29281,
+        "word_index_min": 1,
+        "word_index_max": 379972,
+        "word_index_resets": 0,
+        "approx_likes_count_runs": 3591,
+        "hidden_or_negative_likes_tokens": 85353,
+        "zero_likes_tokens": 192,
+        "valid_likes_summary": {
+          "count": 294619,
+          "min": 0.0,
+          "median": 1439.0,
+          "p95": 95874.0,
+          "max": 1814140.0
+        },
+        "has_creator_id": false,
+        "has_timestamp": false,
+        "has_sponsorship_label": false,
+        "has_precomputed_emotion_columns": false
+      },
+      "Fashion": {
+        "category": "Fashion",
+        "path": "ml/data/raw/influemo/Fashion_Tokens.csv",
+        "size_bytes": 10472286,
+        "rows": 486232,
+        "columns": [
+          "WordIndex",
+          "likesCount",
+          "word"
+        ],
+        "dtypes": {
+          "WordIndex": "int64",
+          "likesCount": "int64",
+          "word": "str"
+        },
+        "missing_values": {
+          "WordIndex": 0,
+          "likesCount": 0,
+          "word": 1
+        },
+        "duplicate_rows": 0,
+        "duplicate_word_tokens": 447221,
+        "unique_tokens": 39010,
+        "word_index_min": 1,
+        "word_index_max": 486232,
+        "word_index_resets": 0,
+        "approx_likes_count_runs": 14232,
+        "hidden_or_negative_likes_tokens": 164883,
+        "zero_likes_tokens": 0,
+        "valid_likes_summary": {
+          "count": 321349,
+          "min": 1.0,
+          "median": 8479.0,
+          "p95": 944040.0,
+          "max": 13403554.0
+        },
+        "has_creator_id": false,
+        "has_timestamp": false,
+        "has_sponsorship_label": false,
+        "has_precomputed_emotion_columns": false
+      },
+      "Journalist": {
+        "category": "Journalist",
+        "path": "ml/data/raw/influemo/Journalist_Tokens.csv",
+        "size_bytes": 2648927,
+        "rows": 128093,
+        "columns": [
+          "WordIndex",
+          "likesCount",
+          "word"
+        ],
+        "dtypes": {
+          "WordIndex": "int64",
+          "likesCount": "int64",
+          "word": "str"
+        },
+        "missing_values": {
+          "WordIndex": 0,
+          "likesCount": 0,
+          "word": 0
+        },
+        "duplicate_rows": 0,
+        "duplicate_word_tokens": 112362,
+        "unique_tokens": 15731,
+        "word_index_min": 1,
+        "word_index_max": 128093,
+        "word_index_resets": 0,
+        "approx_likes_count_runs": 3326,
+        "hidden_or_negative_likes_tokens": 7744,
+        "zero_likes_tokens": 0,
+        "valid_likes_summary": {
+          "count": 120349,
+          "min": 7.0,
+          "median": 2297.0,
+          "p95": 25638.0,
+          "max": 2321793.0
+        },
+        "has_creator_id": false,
+        "has_timestamp": false,
+        "has_sponsorship_label": false,
+        "has_precomputed_emotion_columns": false
+      }
+    },
+    "category_token_share": {
+      "AI": 0.4652,
+      "Climate": 0.2044,
+      "Fashion": 0.2615,
+      "Journalist": 0.0689
+    }
+  },
+  "compatibility_findings": {
+    "can_merge_zenodo_and_influemo_directly": false,
+    "reason": "Zenodo contains post-level records (id, user_id, user_followers, likes, comments, sponsored), whereas InfluEmo contains token-level records (WordIndex, likesCount, word) with no user_id, no user_followers, no comments, no sponsorship label, and no post_id.",
+    "has_timestamps_in_either_dataset": false,
+    "creator_profiles_complete": false,
+    "missing_creator_fields": [
+      "creator_handle",
+      "niche/category on Zenodo",
+      "creator pricing/cost",
+      "account age / posting frequency / timestamps",
+      "views / reach / impressions / conversions"
+    ]
+  }
+}

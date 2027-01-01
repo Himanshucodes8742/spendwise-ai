@@ -1,0 +1,57 @@
+{
+  "version": "v2",
+  "random_state": 42,
+  "feature_columns": [
+    "user_followers",
+    "sponsored",
+    "log_user_followers",
+    "is_zero_followers",
+    "sponsored_x_log_followers"
+  ],
+  "targets": {
+    "likes": {
+      "best_model": "hgb_log1p_regularized",
+      "model_path": "ml/models/v2/likes_v2_model.joblib",
+      "overall_test_metrics": {
+        "count": 11419,
+        "mae": 353.8662,
+        "rmse": 13579.95,
+        "rmsle": 1.4721,
+        "r2": 0.0162
+      },
+      "group_cv_5fold": {
+        "cv_folds": 5,
+        "cv_mae_mean": 224.0787,
+        "cv_mae_std": 31.0132,
+        "cv_rmsle_mean": 1.2725,
+        "cv_rmsle_std": 0.0277,
+        "cv_r2_mean": 0.2096
+      }
+    },
+    "comments": {
+      "best_model": "hgb_log1p_regularized",
+      "model_path": "ml/models/v2/comments_v2_model.joblib",
+      "overall_test_metrics": {
+        "count": 11419,
+        "mae": 19.4443,
+        "rmse": 365.0646,
+        "rmsle": 1.1942,
+        "r2": 0.0073
+      },
+      "group_cv_5fold": {
+        "cv_folds": 5,
+        "cv_mae_mean": 13.7469,
+        "cv_mae_std": 1.8155,
+        "cv_rmsle_mean": 1.129,
+        "cv_rmsle_std": 0.0156,
+        "cv_r2_mean": 0.0421
+      }
+    }
+  },
+  "resource_usage": {
+    "peak_rss_mib": 258.84,
+    "target_limit_mib": 768.0,
+    "within_768_mib_budget": true,
+    "elapsed_seconds": 61.6
+  }
+}

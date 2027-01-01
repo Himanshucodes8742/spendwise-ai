@@ -1,0 +1,447 @@
+{
+  "methodology": "Deterministic Plutchik 8-emotion & polarity lexicon scoring across InfluEmo word tokens using bounded chunked streaming (no external transformers, no post-level assumptions).",
+  "limitations": [
+    "InfluEmo provides isolated sequential tokens without creator IDs, timestamps, or sponsorship flags.",
+    "Emotion and sentiment profiles describe domain vocabulary tone only and do not imply causal engagement or conversion lifts."
+  ],
+  "overall": {
+    "total_tokens": 1859045,
+    "emotion_bearing_tokens": 85181,
+    "emotion_coverage": 0.0458,
+    "emotion_distribution": {
+      "joy": 0.2894,
+      "trust": 0.1773,
+      "anticipation": 0.3408,
+      "surprise": 0.0659,
+      "fear": 0.0302,
+      "sadness": 0.0424,
+      "disgust": 0.0162,
+      "anger": 0.0378
+    },
+    "sentiment": {
+      "positive": 0.0273,
+      "negative": 0.0082,
+      "neutral": 0.9645
+    },
+    "emotional_entropy_bits": 2.3687,
+    "normalized_entropy": 0.7896
+  },
+  "categories": {
+    "AI": {
+      "total_tokens": 864749,
+      "emotion_bearing_tokens": 35663,
+      "emotion_coverage": 0.0412,
+      "emotion_counts": {
+        "joy": 6579,
+        "trust": 7915,
+        "anticipation": 14886,
+        "surprise": 2589,
+        "fear": 1067,
+        "sadness": 1514,
+        "disgust": 449,
+        "anger": 1084
+      },
+      "emotion_distribution": {
+        "joy": 0.1823,
+        "trust": 0.2194,
+        "anticipation": 0.4125,
+        "surprise": 0.0718,
+        "fear": 0.0296,
+        "sadness": 0.042,
+        "disgust": 0.0124,
+        "anger": 0.03
+      },
+      "sentiment": {
+        "positive": 0.0218,
+        "negative": 0.0069,
+        "neutral": 0.9714,
+        "counts": {
+          "positive": 18833,
+          "negative": 5942,
+          "neutral": 839974
+        }
+      },
+      "emotional_entropy_bits": 2.3003,
+      "normalized_entropy": 0.7668,
+      "dominant_emotions": [
+        {
+          "emotion": "anticipation",
+          "share": 0.4125
+        },
+        {
+          "emotion": "trust",
+          "share": 0.2194
+        },
+        {
+          "emotion": "joy",
+          "share": 0.1823
+        }
+      ],
+      "top_emotion_tokens": [
+        {
+          "token": "new",
+          "count": 2306
+        },
+        {
+          "token": "science",
+          "count": 1162
+        },
+        {
+          "token": "learn",
+          "count": 1096
+        },
+        {
+          "token": "data",
+          "count": 1057
+        },
+        {
+          "token": "future",
+          "count": 797
+        },
+        {
+          "token": "help",
+          "count": 775
+        },
+        {
+          "token": "learning",
+          "count": 759
+        },
+        {
+          "token": "love",
+          "count": 654
+        },
+        {
+          "token": "next",
+          "count": 595
+        },
+        {
+          "token": "watch",
+          "count": 539
+        },
+        {
+          "token": "research",
+          "count": 515
+        },
+        {
+          "token": "create",
+          "count": 482
+        }
+      ],
+      "category": "AI",
+      "source_file": "ml/data/raw/influemo/AI_Tokens.txt",
+      "dropped_missing_tokens": 0
+    },
+    "Climate": {
+      "total_tokens": 379972,
+      "emotion_bearing_tokens": 18146,
+      "emotion_coverage": 0.0478,
+      "emotion_counts": {
+        "joy": 5059,
+        "trust": 3811,
+        "anticipation": 4813,
+        "surprise": 997,
+        "fear": 1017,
+        "sadness": 817,
+        "disgust": 650,
+        "anger": 1226
+      },
+      "emotion_distribution": {
+        "joy": 0.2751,
+        "trust": 0.2072,
+        "anticipation": 0.2617,
+        "surprise": 0.0542,
+        "fear": 0.0553,
+        "sadness": 0.0444,
+        "disgust": 0.0353,
+        "anger": 0.0667
+      },
+      "sentiment": {
+        "positive": 0.0296,
+        "negative": 0.0124,
+        "neutral": 0.958,
+        "counts": {
+          "positive": 11264,
+          "negative": 4698,
+          "neutral": 364010
+        }
+      },
+      "emotional_entropy_bits": 2.5784,
+      "normalized_entropy": 0.8595,
+      "dominant_emotions": [
+        {
+          "emotion": "joy",
+          "share": 0.2751
+        },
+        {
+          "emotion": "anticipation",
+          "share": 0.2617
+        },
+        {
+          "emotion": "trust",
+          "share": 0.2072
+        }
+      ],
+      "top_emotion_tokens": [
+        {
+          "token": "new",
+          "count": 733
+        },
+        {
+          "token": "love",
+          "count": 647
+        },
+        {
+          "token": "thank",
+          "count": 432
+        },
+        {
+          "token": "community",
+          "count": 390
+        },
+        {
+          "token": "help",
+          "count": 373
+        },
+        {
+          "token": "support",
+          "count": 359
+        },
+        {
+          "token": "crisis",
+          "count": 355
+        },
+        {
+          "token": "sustainability",
+          "count": 344
+        },
+        {
+          "token": "together",
+          "count": 305
+        },
+        {
+          "token": "waste",
+          "count": 282
+        },
+        {
+          "token": "future",
+          "count": 281
+        },
+        {
+          "token": "good",
+          "count": 280
+        }
+      ],
+      "category": "Climate",
+      "source_file": "ml/data/raw/influemo/Climate_Tokens.csv",
+      "dropped_missing_tokens": 0
+    },
+    "Fashion": {
+      "total_tokens": 486231,
+      "emotion_bearing_tokens": 25223,
+      "emotion_coverage": 0.0519,
+      "emotion_counts": {
+        "joy": 11044,
+        "trust": 2852,
+        "anticipation": 7950,
+        "surprise": 1720,
+        "fear": 303,
+        "sadness": 909,
+        "disgust": 202,
+        "anger": 522
+      },
+      "emotion_distribution": {
+        "joy": 0.4331,
+        "trust": 0.1118,
+        "anticipation": 0.3117,
+        "surprise": 0.0674,
+        "fear": 0.0119,
+        "sadness": 0.0356,
+        "disgust": 0.0079,
+        "anger": 0.0205
+      },
+      "sentiment": {
+        "positive": 0.0355,
+        "negative": 0.0064,
+        "neutral": 0.9581,
+        "counts": {
+          "positive": 17268,
+          "negative": 3092,
+          "neutral": 465871
+        }
+      },
+      "emotional_entropy_bits": 2.0805,
+      "normalized_entropy": 0.6935,
+      "dominant_emotions": [
+        {
+          "emotion": "joy",
+          "share": 0.4331
+        },
+        {
+          "emotion": "anticipation",
+          "share": 0.3117
+        },
+        {
+          "emotion": "trust",
+          "share": 0.1118
+        }
+      ],
+      "top_emotion_tokens": [
+        {
+          "token": "new",
+          "count": 1871
+        },
+        {
+          "token": "love",
+          "count": 1605
+        },
+        {
+          "token": "thank",
+          "count": 1350
+        },
+        {
+          "token": "look",
+          "count": 777
+        },
+        {
+          "token": "happy",
+          "count": 744
+        },
+        {
+          "token": "best",
+          "count": 645
+        },
+        {
+          "token": "beautiful",
+          "count": 510
+        },
+        {
+          "token": "good",
+          "count": 477
+        },
+        {
+          "token": "favorite",
+          "count": 470
+        },
+        {
+          "token": "incredible",
+          "count": 388
+        },
+        {
+          "token": "next",
+          "count": 358
+        },
+        {
+          "token": "together",
+          "count": 353
+        }
+      ],
+      "category": "Fashion",
+      "source_file": "ml/data/raw/influemo/Fashion_Tokens.csv",
+      "dropped_missing_tokens": 1
+    },
+    "Journalist": {
+      "total_tokens": 128093,
+      "emotion_bearing_tokens": 6149,
+      "emotion_coverage": 0.048,
+      "emotion_counts": {
+        "joy": 2263,
+        "trust": 706,
+        "anticipation": 1730,
+        "surprise": 371,
+        "fear": 219,
+        "sadness": 415,
+        "disgust": 94,
+        "anger": 423
+      },
+      "emotion_distribution": {
+        "joy": 0.3638,
+        "trust": 0.1135,
+        "anticipation": 0.2781,
+        "surprise": 0.0596,
+        "fear": 0.0352,
+        "sadness": 0.0667,
+        "disgust": 0.0151,
+        "anger": 0.068
+      },
+      "sentiment": {
+        "positive": 0.0271,
+        "negative": 0.0114,
+        "neutral": 0.9615,
+        "counts": {
+          "positive": 3472,
+          "negative": 1457,
+          "neutral": 123164
+        }
+      },
+      "emotional_entropy_bits": 2.4287,
+      "normalized_entropy": 0.8096,
+      "dominant_emotions": [
+        {
+          "emotion": "joy",
+          "share": 0.3638
+        },
+        {
+          "emotion": "anticipation",
+          "share": 0.2781
+        },
+        {
+          "emotion": "trust",
+          "share": 0.1135
+        }
+      ],
+      "top_emotion_tokens": [
+        {
+          "token": "new",
+          "count": 432
+        },
+        {
+          "token": "love",
+          "count": 277
+        },
+        {
+          "token": "thank",
+          "count": 175
+        },
+        {
+          "token": "happy",
+          "count": 165
+        },
+        {
+          "token": "watch",
+          "count": 149
+        },
+        {
+          "token": "great",
+          "count": 144
+        },
+        {
+          "token": "good",
+          "count": 138
+        },
+        {
+          "token": "thanks",
+          "count": 120
+        },
+        {
+          "token": "best",
+          "count": 120
+        },
+        {
+          "token": "hope",
+          "count": 101
+        },
+        {
+          "token": "next",
+          "count": 91
+        },
+        {
+          "token": "tomorrow",
+          "count": 85
+        }
+      ],
+      "category": "Journalist",
+      "source_file": "ml/data/raw/influemo/Journalist_Tokens.csv",
+      "dropped_missing_tokens": 0
+    }
+  }
+}

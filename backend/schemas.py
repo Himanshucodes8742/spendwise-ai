@@ -63,6 +63,8 @@ class CampaignAnalyzeRequest(BaseModel):
     sponsored: Literal[0, 1]
     predicted_likes: float = Field(..., ge=0.0)
     predicted_comments: float = Field(..., ge=0.0)
+    content_intelligence: dict[str, Any] | None = None
+    portfolio_summary: dict[str, Any] | None = None
 
     _validate_sponsored = field_validator("sponsored", mode="before")(_reject_boolean)
 
@@ -111,7 +113,12 @@ class CampaignAnalyzeResponse(BaseModel):
     ml_context: MLContextSummary
     analysis: CampaignIntelligence
     decision_council: list[CouncilMemberOpinion]
+    content_intelligence: dict[str, Any] | None = None
+    portfolio_summary: dict[str, Any] | None = None
     model_used: str
+    provider_used: str = "gemini"
+    fallback_used: bool = False
+    fallback_reason: str | None = None
     disclaimer: str
 
 
@@ -211,6 +218,7 @@ class CampaignAnalysisCreateRequest(BaseModel):
     user_followers: StrictInt = Field(..., ge=0)
     sponsored: Literal[0, 1]
     ml_prediction_id: UUID | None = None
+    portfolio_summary: dict[str, Any] | None = None
 
     _validate_sponsored = field_validator("sponsored", mode="before")(_reject_boolean)
 
@@ -221,3 +229,44 @@ class CampaignAnalysisPersistedResponse(BaseModel):
     prediction: MLPredictionRecord
     analysis_record: AIAnalysisRecord
     ai_response: CampaignAnalyzeResponse
+
+
+class ContentAnalyzeRequest(BaseModel):
+    """Input payload for InfluEmo-backed campaign brief emotion & content resonance."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    category: str = Field(default="General", min_length=1, max_length=120)
+    objective: str = Field(..., min_length=2, max_length=100)
+    product_description: str = Field(..., min_length=5, max_length=3000)
+    target_audience: str = Field(default="", max_length=1000)
+    instructions: str = Field(default="", max_length=2000)
+
+
+class CreatorCandidateInput(BaseModel):
+    """Manually supplied creator candidate or clearly labeled synthetic demo row."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(..., min_length=1, max_length=120)
+    user_followers: StrictInt = Field(..., ge=0)
+    cost_inr: float = Field(..., gt=0, description="User-supplied creator cost in INR.")
+    sponsored: Literal[0, 1] = 1
+
+    _validate_sponsored = field_validator("sponsored", mode="before")(_reject_boolean)
+
+
+class PortfolioOptimizeRequest(BaseModel):
+    """Constrained multi-creator portfolio optimization request."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    total_budget_inr: float = Field(..., gt=0)
+    objective: str = Field(default="Engagement", min_length=2, max_length=100)
+    candidates: list[CreatorCandidateInput] = Field(..., min_length=1, max_length=24)
+    min_creators: StrictInt = Field(default=1, ge=1, le=24)
+    max_creators: StrictInt | None = Field(default=None, ge=1, le=24)
+    required_tiers: list[str] | None = None
+    tier_max_counts: dict[str, StrictInt] | None = None
+    model_version: Literal["v1", "v2"] = "v2"
+    is_synthetic_demo: bool = False

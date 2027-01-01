@@ -1,53 +1,171 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import AIDecisionCouncilView from './components/AIDecisionCouncilView'
 import CampaignBuilderView from './components/CampaignBuilderView'
 import CampaignSummaryView from './components/CampaignSummaryView'
+import ContentIntelligenceView from './components/ContentIntelligenceView'
 import DashboardView from './components/DashboardView'
 import { BuilderIcon, MenuIcon } from './components/Icons'
-import ModulePreviewView from './components/ModulePreviewView'
-import Sidebar, { NAV_ITEMS } from './components/Sidebar'
+import PortfolioSimulatorView from './components/PortfolioSimulatorView'
+import ReportsView from './components/ReportsView'
+import Sidebar from './components/Sidebar'
 import {
-  analyzeCampaignWithAI,
   checkBackendHealth,
-  predictEngagement,
+  createCampaign,
+  deleteCampaign,
+  getCampaignById,
+  getCampaigns,
+  isValidUuid,
+  normalizeCampaignRecord,
+  saveCampaignAnalysis,
+  saveCampaignPrediction,
+  updateCampaign,
 } from './utils/api'
+import { migrateLocalCampaignsToNeon } from './utils/migration'
 import {
   loadActiveCampaignId,
-  loadCampaigns,
+  loadCampaignUiPrefs,
+  removeCampaignUiPref,
   saveActiveCampaignId,
-  saveCampaigns,
+  saveCampaignUiPref,
 } from './utils/storage'
 
 const SCREEN_TITLES = {
   dashboard: 'Dashboard',
   builder: 'Campaign Builder',
   summary: 'Campaign Summary',
-  creators: 'Creator Intelligence',
+  creators: 'Content Intelligence',
   council: 'AI Decision Council',
-  simulator: 'Campaign Simulator',
+  simulator: 'Portfolio Simulator',
   reports: 'Reports',
 }
 
 export default function App() {
-  const [campaigns, setCampaigns] = useState(() => loadCampaigns())
+  const [campaigns, setCampaigns] = useState([])
+  const [loadingCampaigns, setLoadingCampaigns] = useState(true)
+  const [campaignsError, setCampaignsError] = useState('')
+
   const [activeCampaignId, setActiveCampaignId] = useState(() => {
-    const saved = loadCampaigns()
     const savedId = loadActiveCampaignId()
-    if (savedId && saved.some((c) => c.id === savedId)) {
-      return savedId
-    }
-    return saved[0]?.id || null
+    return isValidUuid(savedId) ? savedId : null
   })
+  const [activeCampaignDetail, setActiveCampaignDetail] = useState(null)
+  const [loadingDetail, setLoadingDetail] = useState(false)
+  const [detailError, setDetailError] = useState('')
 
   const [activeTab, setActiveTab] = useState('dashboard')
   const [editingCampaign, setEditingCampaign] = useState(null)
+  const [savingCampaign, setSavingCampaign] = useState(false)
+  const [saveCampaignError, setSaveCampaignError] = useState('')
+  const [deletingCampaignId, setDeletingCampaignId] = useState(null)
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [backendStatus, setBackendStatus] = useState('idle')
   const [aiAnalysisLoading, setAiAnalysisLoading] = useState(false)
   const [aiAnalysisError, setAiAnalysisError] = useState('')
+  const [attachedPortfolio, setAttachedPortfolio] = useState(null)
+  const [migrationNotice, setMigrationNotice] = useState(null)
 
-  const activeCampaign =
+  const activeCampaignSummary =
     campaigns.find((c) => c.id === activeCampaignId) || campaigns[0] || null
+  const activeCampaign =
+    activeCampaignDetail &&
+    activeCampaignSummary &&
+    activeCampaignDetail.id === activeCampaignSummary.id
+      ? activeCampaignDetail
+      : activeCampaignSummary
+
+  const fetchCampaignDetail = useCallback(async (campaignId) => {
+    if (!campaignId) {
+      setActiveCampaignDetail(null)
+      setDetailError('')
+      return null
+    }
+    if (!isValidUuid(campaignId)) {
+      setActiveCampaignDetail(null)
+      setDetailError('Invalid campaign ID format.')
+      return null
+    }
+
+    setLoadingDetail(true)
+    setDetailError('')
+    try {
+      const record = await getCampaignById(campaignId)
+      const uiPrefs = loadCampaignUiPrefs()
+      const normalized = normalizeCampaignRecord(record, uiPrefs[record.id])
+      setActiveCampaignDetail(normalized)
+      setCampaigns((prev) =>
+        prev.map((c) => (c.id === normalized.id ? { ...c, ...normalized } : c))
+      )
+      return normalized
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Failed to load campaign details.'
+      setDetailError(msg)
+      if (err?.status === 404 || err?.status === 400) {
+        setActiveCampaignDetail(null)
+      }
+      return null
+    } finally {
+      setLoadingDetail(false)
+    }
+  }, [])
+
+  const bootstrapFromNeon = useCallback(async () => {
+    setLoadingCampaigns(true)
+    setCampaignsError('')
+
+    try {
+      let rawList = await getCampaigns()
+      const migrationResult = await migrateLocalCampaignsToNeon(rawList)
+
+      if (migrationResult.migratedCount > 0) {
+        rawList = await getCampaigns()
+      }
+      if (migrationResult.migratedCount > 0 || migrationResult.failedItems.length > 0) {
+        setMigrationNotice(migrationResult)
+      }
+
+      const uiPrefs = loadCampaignUiPrefs()
+      const normalizedList = rawList.map((r) =>
+        normalizeCampaignRecord(r, uiPrefs[r.id])
+      )
+      setCampaigns(normalizedList)
+
+      const storedActiveId = loadActiveCampaignId()
+      const remappedId =
+        storedActiveId && migrationResult.migratedMap[storedActiveId]
+          ? migrationResult.migratedMap[storedActiveId]
+          : storedActiveId
+
+      let targetId = null
+      if (remappedId && normalizedList.some((c) => c.id === remappedId)) {
+        targetId = remappedId
+      } else if (normalizedList.length > 0) {
+        targetId = normalizedList[0].id
+      }
+
+      setActiveCampaignId(targetId)
+      saveActiveCampaignId(targetId)
+
+      if (targetId) {
+        await fetchCampaignDetail(targetId)
+      } else {
+        setActiveCampaignDetail(null)
+      }
+    } catch (err) {
+      setCampaignsError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to load campaigns from Neon PostgreSQL.'
+      )
+    } finally {
+      setLoadingCampaigns(false)
+    }
+  }, [fetchCampaignDetail])
+
+  useEffect(() => {
+    bootstrapFromNeon()
+  }, [bootstrapFromNeon])
 
   async function handleCheckBackend() {
     setBackendStatus('loading')
@@ -59,66 +177,58 @@ export default function App() {
     }
   }
 
-  function handleUpdateCampaignPrediction(campaignId, mlPrediction) {
+  async function handleRunAndSavePrediction(campaignId, userFollowers, sponsored) {
     setAiAnalysisError('')
-    setCampaigns((prev) => {
-      const next = prev.map((c) => {
-        if (c.id !== campaignId) return c
-        const staleContext =
-          c.aiAnalysis &&
-          (c.aiAnalysis.ml_context?.user_followers !== mlPrediction.inputs?.user_followers ||
-            c.aiAnalysis.ml_context?.sponsored !== mlPrediction.inputs?.sponsored)
-        return {
-          ...c,
-          mlPrediction,
-          aiAnalysis: staleContext ? null : c.aiAnalysis,
-        }
-      })
-      saveCampaigns(next)
-      return next
+    saveCampaignUiPref(campaignId, {
+      influencerFollowers: userFollowers,
+      sponsored,
     })
+    await saveCampaignPrediction(campaignId, { userFollowers, sponsored })
+    await fetchCampaignDetail(campaignId)
   }
 
   async function handleAnalyzeCampaign(campaign) {
-    if (!campaign) return
+    if (!campaign || aiAnalysisLoading) return
     setAiAnalysisLoading(true)
     setAiAnalysisError('')
 
     try {
       const followers =
-        campaign.influencerFollowers !== undefined && campaign.influencerFollowers !== ''
+        campaign.influencerFollowers !== undefined &&
+        campaign.influencerFollowers !== ''
           ? Number(campaign.influencerFollowers)
           : 25000
       const sponsored =
-        campaign.sponsored === 0 || campaign.sponsored === 1 ? campaign.sponsored : 1
+        campaign.sponsored === 0 || campaign.sponsored === 1
+          ? campaign.sponsored
+          : 1
 
-      let mlPrediction = campaign.mlPrediction
-      const inputsChanged =
-        !mlPrediction ||
-        mlPrediction.inputs?.user_followers !== followers ||
-        mlPrediction.inputs?.sponsored !== sponsored
-
-      if (inputsChanged) {
-        mlPrediction = await predictEngagement({
-          userFollowers: followers,
-          sponsored,
-        })
-      }
-
-      const aiAnalysis = await analyzeCampaignWithAI(campaign, mlPrediction)
-
-      setCampaigns((prev) => {
-        const next = prev.map((c) =>
-          c.id === campaign.id ? { ...c, mlPrediction, aiAnalysis } : c
-        )
-        saveCampaigns(next)
-        return next
+      saveCampaignUiPref(campaign.id, {
+        influencerFollowers: followers,
+        sponsored,
       })
+
+      const matchingPredictionId =
+        campaign.mlPrediction?.id &&
+        isValidUuid(campaign.mlPrediction.id) &&
+        campaign.mlPrediction.inputs?.user_followers === followers &&
+        campaign.mlPrediction.inputs?.sponsored === sponsored
+          ? campaign.mlPrediction.id
+          : null
+
+      await saveCampaignAnalysis(campaign.id, {
+        userFollowers: followers,
+        sponsored,
+        mlPredictionId: matchingPredictionId,
+        portfolioSummary: attachedPortfolio,
+      })
+
+      await fetchCampaignDetail(campaign.id)
     } catch (err) {
       setAiAnalysisError(
         err instanceof Error
           ? err.message
-          : 'Failed to analyze campaign with Gemini.'
+          : 'Failed to run AI campaign analysis.'
       )
     } finally {
       setAiAnalysisLoading(false)
@@ -127,6 +237,7 @@ export default function App() {
 
   function handleStartNewCampaign() {
     setAiAnalysisError('')
+    setSaveCampaignError('')
     setEditingCampaign(null)
     setActiveTab('builder')
   }
@@ -134,45 +245,125 @@ export default function App() {
   function handleEditActiveCampaign() {
     if (activeCampaign) {
       setAiAnalysisError('')
+      setSaveCampaignError('')
       setEditingCampaign(activeCampaign)
       setActiveTab('builder')
     }
   }
 
-  function handleSaveCampaign(campaignData) {
+  async function handleSaveCampaign(campaignData) {
+    if (savingCampaign) return
+    setSavingCampaign(true)
+    setSaveCampaignError('')
     setAiAnalysisError('')
-    setCampaigns((prev) => {
-      const exists = prev.some((c) => c.id === campaignData.id)
-      const next = exists
-        ? prev.map((c) => (c.id === campaignData.id ? campaignData : c))
-        : [campaignData, ...prev]
-      saveCampaigns(next)
-      return next
-    })
-    setActiveCampaignId(campaignData.id)
-    saveActiveCampaignId(campaignData.id)
-    setEditingCampaign(null)
-    setActiveTab('summary')
+
+    try {
+      let savedRecord
+      if (editingCampaign?.id && isValidUuid(editingCampaign.id)) {
+        savedRecord = await updateCampaign(editingCampaign.id, campaignData)
+      } else {
+        savedRecord = await createCampaign(campaignData)
+      }
+
+      saveCampaignUiPref(savedRecord.id, {
+        influencerFollowers: campaignData.influencerFollowers,
+        sponsored: campaignData.sponsored,
+      })
+
+      if (campaignData.mlPrediction) {
+        try {
+          await saveCampaignPrediction(savedRecord.id, {
+            userFollowers: campaignData.influencerFollowers,
+            sponsored: campaignData.sponsored,
+          })
+        } catch {
+          // Campaign saved in Neon; prediction can be refreshed in Summary
+        }
+      }
+
+      const detail = await fetchCampaignDetail(savedRecord.id)
+      const uiPrefs = loadCampaignUiPrefs()
+      const normalized =
+        detail || normalizeCampaignRecord(savedRecord, uiPrefs[savedRecord.id])
+
+      setCampaigns((prev) => {
+        const exists = prev.some((c) => c.id === normalized.id)
+        return exists
+          ? prev.map((c) => (c.id === normalized.id ? normalized : c))
+          : [normalized, ...prev]
+      })
+
+      setActiveCampaignId(normalized.id)
+      saveActiveCampaignId(normalized.id)
+      setEditingCampaign(null)
+      setActiveTab('summary')
+    } catch (err) {
+      setSaveCampaignError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to save campaign to Neon PostgreSQL.'
+      )
+    } finally {
+      setSavingCampaign(false)
+    }
   }
 
-  function handleViewCampaign(campaignId) {
+  async function handleViewCampaign(campaignId) {
     setAiAnalysisError('')
     setActiveCampaignId(campaignId)
     saveActiveCampaignId(campaignId)
     setActiveTab('summary')
+    await fetchCampaignDetail(campaignId)
+  }
+
+  async function handleDeleteCampaign(campaignId) {
+    if (!campaignId || deletingCampaignId) return
+    setDeletingCampaignId(campaignId)
+    setCampaignsError('')
+    setDetailError('')
+
+    try {
+      await deleteCampaign(campaignId)
+      removeCampaignUiPref(campaignId)
+
+      const remaining = campaigns.filter((c) => c.id !== campaignId)
+      const nextActiveId =
+        activeCampaignId === campaignId ? remaining[0]?.id || null : activeCampaignId
+
+      setCampaigns(remaining)
+
+      if (activeCampaignId === campaignId) {
+        setActiveCampaignId(nextActiveId)
+        saveActiveCampaignId(nextActiveId)
+        setActiveCampaignDetail(null)
+        if (nextActiveId) {
+          await fetchCampaignDetail(nextActiveId)
+        }
+        if (activeTab === 'summary' || activeTab === 'council') {
+          setActiveTab('dashboard')
+        }
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Failed to delete campaign.'
+      if (activeTab === 'summary') {
+        setDetailError(msg)
+      } else {
+        setCampaignsError(msg)
+      }
+    } finally {
+      setDeletingCampaignId(null)
+    }
   }
 
   function handleSelectTab(tabId) {
     setAiAnalysisError('')
+    setSaveCampaignError('')
     if (tabId === 'builder') {
       setEditingCampaign(null)
     }
     setActiveTab(tabId)
   }
-
-  const isPreviewModule = NAV_ITEMS.some(
-    (item) => item.id === activeTab && item.status === 'soon'
-  )
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
@@ -180,7 +371,12 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         hasActiveCampaign={Boolean(activeCampaign)}
-        onOpenSummary={() => setActiveTab('summary')}
+        onOpenSummary={() => {
+          setActiveTab('summary')
+          if (activeCampaignId) {
+            fetchCampaignDetail(activeCampaignId)
+          }
+        }}
         backendStatus={backendStatus}
         onCheckBackend={handleCheckBackend}
         mobileOpen={mobileMenuOpen}
@@ -231,8 +427,15 @@ export default function App() {
             <DashboardView
               campaigns={campaigns}
               activeCampaign={activeCampaign}
+              loadingCampaigns={loadingCampaigns}
+              campaignsError={campaignsError}
+              onRetryLoad={bootstrapFromNeon}
               onCreateCampaign={handleStartNewCampaign}
               onViewCampaign={handleViewCampaign}
+              onDeleteCampaign={handleDeleteCampaign}
+              deletingCampaignId={deletingCampaignId}
+              migrationNotice={migrationNotice}
+              onDismissMigrationNotice={() => setMigrationNotice(null)}
             />
           )}
 
@@ -241,40 +444,75 @@ export default function App() {
               initialCampaign={editingCampaign}
               onSubmitCampaign={handleSaveCampaign}
               onCancel={() => setActiveTab('dashboard')}
+              saving={savingCampaign}
+              saveError={saveCampaignError}
             />
           )}
 
           {activeTab === 'summary' && (
             <CampaignSummaryView
               campaign={activeCampaign}
+              loading={loadingDetail}
+              loadError={detailError}
+              onRetryLoad={() =>
+                activeCampaignId
+                  ? fetchCampaignDetail(activeCampaignId)
+                  : bootstrapFromNeon()
+              }
               onEditCampaign={handleEditActiveCampaign}
               onCreateNew={handleStartNewCampaign}
               onBackToDashboard={() => setActiveTab('dashboard')}
-              onUpdateCampaignPrediction={handleUpdateCampaignPrediction}
+              onRunAndSavePrediction={handleRunAndSavePrediction}
               onAnalyzeCampaign={handleAnalyzeCampaign}
               aiAnalysisLoading={aiAnalysisLoading}
               aiAnalysisError={aiAnalysisError}
               onOpenDecisionCouncil={() => setActiveTab('council')}
+              onDeleteCampaign={handleDeleteCampaign}
+              deleting={deletingCampaignId === activeCampaign?.id}
             />
           )}
 
           {activeTab === 'council' && (
             <AIDecisionCouncilView
               activeCampaign={activeCampaign}
+              attachedPortfolio={attachedPortfolio}
+              loadingCampaign={loadingDetail}
+              loadError={detailError}
+              onRetryLoad={() =>
+                activeCampaignId
+                  ? fetchCampaignDetail(activeCampaignId)
+                  : bootstrapFromNeon()
+              }
               loading={aiAnalysisLoading}
               error={aiAnalysisError}
               onRunCouncil={handleAnalyzeCampaign}
               onGoToBuilder={handleStartNewCampaign}
               onGoToSummary={() => setActiveTab('summary')}
+              onGoToSimulator={() => setActiveTab('simulator')}
             />
           )}
 
-          {isPreviewModule && (
-            <ModulePreviewView
-              moduleId={activeTab}
+          {activeTab === 'creators' && (
+            <ContentIntelligenceView activeCampaign={activeCampaign} />
+          )}
+
+          {activeTab === 'simulator' && (
+            <PortfolioSimulatorView
               activeCampaign={activeCampaign}
-              onGoToBuilder={handleStartNewCampaign}
-              onGoToDashboard={() => setActiveTab('dashboard')}
+              attachedPortfolio={attachedPortfolio}
+              onAttachPortfolioToCouncil={(portfolio) => {
+                setAttachedPortfolio(portfolio)
+                setActiveTab('council')
+              }}
+            />
+          )}
+
+          {activeTab === 'reports' && (
+            <ReportsView
+              activeCampaign={activeCampaign}
+              campaigns={campaigns}
+              attachedPortfolio={attachedPortfolio}
+              onOpenCampaignSummary={() => setActiveTab('summary')}
             />
           )}
         </main>

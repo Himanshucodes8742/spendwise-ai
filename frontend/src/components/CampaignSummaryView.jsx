@@ -1,27 +1,74 @@
 import { useEffect, useState } from 'react'
 import { MLContextBanner, StrategicIntelligenceGrid } from './AIAnalysisCards'
 import { ArrowRightIcon, CheckCircleIcon, SparklesIcon } from './Icons'
-import { predictEngagement } from '../utils/api'
+import { formatAIProviderLabel } from '../utils/api'
 import { formatINR } from '../utils/storage'
 
 export default function CampaignSummaryView({
   campaign,
+  loading = false,
+  loadError = '',
+  onRetryLoad,
   onEditCampaign,
   onCreateNew,
   onBackToDashboard,
-  onUpdateCampaignPrediction,
+  onRunAndSavePrediction,
   onAnalyzeCampaign,
   aiAnalysisLoading,
   aiAnalysisError,
   onOpenDecisionCouncil,
+  onDeleteCampaign,
+  deleting = false,
 }) {
   const [mlLoading, setMlLoading] = useState(false)
   const [mlError, setMlError] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   useEffect(() => {
     setMlError('')
     setMlLoading(false)
+    setConfirmDelete(false)
   }, [campaign?.id])
+
+  if (loading && !campaign) {
+    return (
+      <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xs">
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
+        <p className="mt-3 text-sm text-slate-600">
+          Loading campaign summary and history from Neon PostgreSQL...
+        </p>
+      </div>
+    )
+  }
+
+  if (loadError && !campaign) {
+    return (
+      <div className="mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
+        <h1 className="text-lg font-bold text-rose-900">
+          Unable to load campaign
+        </h1>
+        <p className="mt-2 text-sm text-rose-700">{loadError}</p>
+        <div className="mt-6 flex justify-center gap-3">
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="cursor-pointer rounded-xl bg-rose-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-600"
+            >
+              Retry
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBackToDashboard}
+            className="cursor-pointer rounded-xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-800 transition hover:bg-rose-100"
+          >
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (!campaign) {
     return (
@@ -60,18 +107,17 @@ export default function CampaignSummaryView({
     campaign.influencerFollowers !== undefined && campaign.influencerFollowers !== ''
       ? Number(campaign.influencerFollowers)
       : 25000
-  const sponsoredFlag = campaign.sponsored === 0 || campaign.sponsored === 1 ? campaign.sponsored : 1
+  const sponsoredFlag =
+    campaign.sponsored === 0 || campaign.sponsored === 1 ? campaign.sponsored : 1
   const mlPrediction = campaign.mlPrediction || null
+  const mlHistory = campaign.mlPredictionsHistory || []
+  const aiHistory = campaign.aiAnalysesHistory || []
 
   async function handleRunMlPrediction() {
     setMlLoading(true)
     setMlError('')
     try {
-      const result = await predictEngagement({
-        userFollowers: followers,
-        sponsored: sponsoredFlag,
-      })
-      onUpdateCampaignPrediction?.(campaign.id, result)
+      await onRunAndSavePrediction?.(campaign.id, followers, sponsoredFlag)
     } catch (err) {
       setMlError(
         err instanceof Error ? err.message : 'Failed to fetch ML prediction.'
@@ -83,19 +129,28 @@ export default function CampaignSummaryView({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        >
+          {loadError}
+        </div>
+      )}
+
       {/* Top Confirmation Header */}
       <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <CheckCircleIcon className="h-3.5 w-3.5" />
-              <span>Actual Saved Brief</span>
+              <span>Persisted in Neon PostgreSQL</span>
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
               {campaign.name}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              {campaign.category} · Saved on{' '}
+              {campaign.category} · Updated{' '}
               {new Date(campaign.updatedAt).toLocaleString('en-IN', {
                 dateStyle: 'medium',
                 timeStyle: 'short',
@@ -118,6 +173,37 @@ export default function CampaignSummaryView({
             >
               New Campaign
             </button>
+
+            {onDeleteCampaign &&
+              (confirmDelete ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => onDeleteCampaign(campaign.id)}
+                    className="cursor-pointer rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-60"
+                  >
+                    {deleting ? 'Deleting...' : 'Confirm Delete'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => setConfirmDelete(false)}
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
+                >
+                  Delete
+                </button>
+              ))}
+
             <button
               type="button"
               onClick={() => onAnalyzeCampaign?.(campaign)}
@@ -127,7 +213,7 @@ export default function CampaignSummaryView({
               {aiAnalysisLoading ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  <span>Analysing with Gemini...</span>
+                  <span>Analysing campaign...</span>
                 </>
               ) : (
                 <>
@@ -161,7 +247,9 @@ export default function CampaignSummaryView({
                   Campaign Intelligence Report
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Generated using live ML engagement estimates and Google Gemini AI
+                  Persisted in Neon using live ML engagement estimates and{' '}
+                  {formatAIProviderLabel(campaign.aiAnalysis.provider_used)} (
+                  {campaign.aiAnalysis.model_used})
                 </p>
               </div>
               <button
@@ -175,6 +263,41 @@ export default function CampaignSummaryView({
             </div>
 
             <MLContextBanner mlContext={campaign.aiAnalysis.ml_context} />
+            {(campaign.aiAnalysis.content_intelligence ||
+              campaign.aiAnalysis.portfolio_summary?.primary_portfolio) && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {campaign.aiAnalysis.content_intelligence && (
+                  <div className="rounded-xl border border-indigo-100 bg-white p-4 text-xs">
+                    <span className="font-semibold text-slate-500 uppercase">
+                      InfluEmo Content Resonance
+                    </span>
+                    <p className="mt-1 font-bold text-indigo-700">
+                      Score: {campaign.aiAnalysis.content_intelligence.resonance_score} / 100 (
+                      {campaign.aiAnalysis.content_intelligence.matched_influemo_domain})
+                    </p>
+                  </div>
+                )}
+                {campaign.aiAnalysis.portfolio_summary?.primary_portfolio && (
+                  <div className="rounded-xl border border-emerald-100 bg-white p-4 text-xs">
+                    <span className="font-semibold text-slate-500 uppercase">
+                      Attached Portfolio Optimization
+                    </span>
+                    <p className="mt-1 font-bold text-emerald-700">
+                      {
+                        campaign.aiAnalysis.portfolio_summary.primary_portfolio
+                          .selected_count
+                      }{' '}
+                      creators ·{' '}
+                      {formatINR(
+                        campaign.aiAnalysis.portfolio_summary.primary_portfolio
+                          .total_spend_inr
+                      )}{' '}
+                      spend
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
             <StrategicIntelligenceGrid aiAnalysis={campaign.aiAnalysis} />
           </div>
         )}
@@ -193,7 +316,7 @@ export default function CampaignSummaryView({
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Live FastAPI inference for{' '}
+              Persisted FastAPI inference for{' '}
               <span className="font-semibold text-slate-700">
                 {followers.toLocaleString('en-IN')} followers
               </span>{' '}
@@ -245,8 +368,8 @@ export default function CampaignSummaryView({
             </p>
             <p className="mt-1 text-xs text-slate-500">
               {mlPrediction
-                ? 'Returned by POST /api/ml/predict'
-                : 'Click "Predict Likes & Comments" to run live ML model'}
+                ? 'Saved to Neon ml_predictions'
+                : 'Click "Predict Likes & Comments" to run and save live ML model'}
             </p>
           </div>
 
@@ -259,7 +382,7 @@ export default function CampaignSummaryView({
             </p>
             <p className="mt-1 text-xs text-slate-500">
               {mlPrediction
-                ? `Updated ${new Date(mlPrediction.fetchedAt).toLocaleTimeString('en-IN', {
+                ? `Saved ${new Date(mlPrediction.fetchedAt).toLocaleTimeString('en-IN', {
                     hour: '2-digit',
                     minute: '2-digit',
                     second: '2-digit',
@@ -423,6 +546,91 @@ export default function CampaignSummaryView({
           </p>
         </section>
       </div>
+
+      {/* Persisted History (ML Predictions & Gemini Analyses) */}
+      {(mlHistory.length > 0 || aiHistory.length > 0) && (
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <h2 className="border-b border-slate-100 pb-3 text-base font-semibold text-slate-900">
+            Saved Prediction &amp; Analysis History
+          </h2>
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                ML Predictions ({mlHistory.length})
+              </h3>
+              {mlHistory.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">No ML runs saved yet.</p>
+              ) : (
+                <ul className="mt-2.5 space-y-2">
+                  {mlHistory.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
+                    >
+                      <span className="text-slate-700">
+                        <span className="font-semibold">
+                          {item.predicted_likes} likes
+                        </span>{' '}
+                        ·{' '}
+                        <span className="font-semibold">
+                          {item.predicted_comments} comments
+                        </span>{' '}
+                        ({item.follower_count.toLocaleString('en-IN')} ·{' '}
+                        {item.sponsored === 1 ? 'Sponsored' : 'Unsponsored'})
+                      </span>
+                      <span className="text-slate-400">
+                        {new Date(item.created_at).toLocaleTimeString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                Saved AI Analyses ({aiHistory.length})
+              </h3>
+              {aiHistory.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">No AI analysis runs saved yet.</p>
+              ) : (
+                <ul className="mt-2.5 space-y-2">
+                  {aiHistory.map((item) => {
+                    const attr = item.analysis_json?.llm_attribution || {}
+                    const modelName = attr.model_used || item.gemini_model
+                    const providerName =
+                      attr.provider_used ||
+                      (String(modelName || '').toLowerCase().includes('gemini')
+                        ? 'gemini'
+                        : 'groq')
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
+                      >
+                        <span className="font-medium text-slate-700">
+                          {formatAIProviderLabel(providerName)} · {modelName}
+                          {attr.fallback_used ? ' (Fallback)' : ''} ·{' '}
+                          {item.decision_council_json?.length || 0} council perspectives
+                        </span>
+                        <span className="text-slate-400">
+                          {new Date(item.created_at).toLocaleString('en-IN', {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          })}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

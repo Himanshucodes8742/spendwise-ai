@@ -20,8 +20,15 @@ const TIER_BENCHMARKS = [
 export default function DashboardView({
   campaigns,
   activeCampaign,
+  loadingCampaigns = false,
+  campaignsError = '',
+  onRetryLoad,
   onCreateCampaign,
   onViewCampaign,
+  onDeleteCampaign,
+  deletingCampaignId = null,
+  migrationNotice = null,
+  onDismissMigrationNotice,
 }) {
   const [quickFollowers, setQuickFollowers] = useState(() =>
     activeCampaign?.influencerFollowers !== undefined &&
@@ -37,6 +44,7 @@ export default function DashboardView({
   const [quickPrediction, setQuickPrediction] = useState(
     () => activeCampaign?.mlPrediction || null
   )
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
 
   const totalSavedBudget = campaigns.reduce(
     (sum, item) => sum + (Number(item.budgetInr) || 0),
@@ -57,6 +65,68 @@ export default function DashboardView({
 
   return (
     <div className="space-y-6">
+      {/* Migration Status Notice */}
+      {migrationNotice && (
+        <div
+          role="status"
+          className={`flex flex-col justify-between gap-3 rounded-2xl border px-5 py-4 text-sm sm:flex-row sm:items-center ${
+            migrationNotice.failedItems?.length > 0
+              ? 'border-amber-200 bg-amber-50 text-amber-900'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+        >
+          <div className="space-y-1">
+            {migrationNotice.migratedCount > 0 && (
+              <p className="font-semibold">
+                Migrated {migrationNotice.migratedCount} saved browser campaign
+                {migrationNotice.migratedCount > 1 ? 's' : ''} to Neon PostgreSQL.
+              </p>
+            )}
+            {migrationNotice.failedItems?.length > 0 && (
+              <p className="text-xs">
+                {migrationNotice.failedItems.length} legacy local campaign
+                {migrationNotice.failedItems.length > 1 ? 's' : ''} could not be
+                migrated automatically:{' '}
+                {migrationNotice.failedItems
+                  .map((item) => `${item.name} (${item.reason})`)
+                  .join('; ')}
+              </p>
+            )}
+          </div>
+          {onDismissMigrationNotice && (
+            <button
+              type="button"
+              onClick={onDismissMigrationNotice}
+              className="shrink-0 cursor-pointer rounded-lg border border-current/20 bg-white/70 px-3 py-1 text-xs font-semibold transition hover:bg-white"
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Backend / Neon Load Error */}
+      {campaignsError && (
+        <div
+          role="alert"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800 sm:flex-row sm:items-center"
+        >
+          <div>
+            <p className="font-semibold">Unable to load campaigns from Neon PostgreSQL</p>
+            <p className="mt-0.5 text-xs text-rose-700">{campaignsError}</p>
+          </div>
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="shrink-0 cursor-pointer rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+            >
+              Retry Connection
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Welcome Banner */}
       <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-100/70 via-violet-100/40 to-transparent blur-2xl" />
@@ -65,15 +135,15 @@ export default function DashboardView({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
               <SparklesIcon className="h-3.5 w-3.5" />
-              <span>Campaign Strategy Workspace · ML Connected</span>
+              <span>Campaign Strategy Workspace · Neon + ML + AI Council</span>
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Autonomous Influencer Campaign Planning
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Manage campaign briefs, inspect INR budgets, and run live ML
-              engagement predictions (expected post likes and comments) via the
-              FastAPI inference service.
+              Manage campaign briefs persisted in Neon PostgreSQL, inspect INR
+              budgets, and run live ML engagement predictions (expected post likes
+              and comments) via the FastAPI inference service.
             </p>
           </div>
 
@@ -115,16 +185,18 @@ export default function DashboardView({
                     : 'bg-slate-100 text-slate-600'
                 }`}
               >
-                {hasSaved ? 'Actual Saved' : 'Sample'}
+                {loadingCampaigns ? 'Loading...' : hasSaved ? 'Neon DB' : 'Empty'}
               </span>
             </div>
             <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-              {hasSaved ? formatINR(totalSavedBudget) : '₹4,50,000'}
+              {loadingCampaigns ? '—' : formatINR(totalSavedBudget)}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              {hasSaved
-                ? `Across ${campaigns.length} saved campaign${campaigns.length > 1 ? 's' : ''}`
-                : 'Example budget · Create one to track yours'}
+              {loadingCampaigns
+                ? 'Syncing campaigns from Neon PostgreSQL...'
+                : hasSaved
+                  ? `Across ${campaigns.length} persisted campaign${campaigns.length > 1 ? 's' : ''}`
+                  : 'No persisted campaigns yet'}
             </p>
           </div>
 
@@ -139,7 +211,11 @@ export default function DashboardView({
               </span>
             </div>
             <p className="mt-3 truncate text-lg font-bold tracking-tight text-slate-900">
-              {activeCampaign ? activeCampaign.name : 'No Campaign Created'}
+              {loadingCampaigns
+                ? 'Loading...'
+                : activeCampaign
+                  ? activeCampaign.name
+                  : 'No Campaign Created'}
             </p>
             <p className="mt-1 text-xs text-slate-500">
               {activeCampaign
@@ -295,7 +371,7 @@ export default function DashboardView({
               Recent Campaign Activity
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Your actual saved campaigns appear first, followed by sample demo briefs.
+              Persisted Neon PostgreSQL campaigns appear first, followed by sample demo briefs.
             </p>
           </div>
           <button
@@ -309,46 +385,98 @@ export default function DashboardView({
         </div>
 
         <div className="mt-4 divide-y divide-slate-100">
-          {campaigns.map((campaign) => (
-            <div
-              key={campaign.id}
-              className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-semibold text-slate-900">
-                    {campaign.name}
-                  </span>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                    Actual Saved
-                  </span>
-                  {campaign.mlPrediction && (
-                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                      ML: {campaign.mlPrediction.predicted_likes} likes ·{' '}
-                      {campaign.mlPrediction.predicted_comments} comments
-                    </span>
-                  )}
-                </div>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {campaign.category} · {campaign.objective} · {campaign.creatorType}{' '}
-                  creators · {campaign.duration}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-semibold text-slate-900 tabular-nums">
-                  {formatINR(campaign.budgetInr)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onViewCampaign(campaign.id)}
-                  className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600"
-                >
-                  Open Summary
-                </button>
-              </div>
+          {loadingCampaigns && (
+            <div className="py-6 text-center text-sm text-slate-500">
+              Loading campaigns from Neon PostgreSQL...
             </div>
-          ))}
+          )}
+
+          {!loadingCampaigns && !hasSaved && !campaignsError && (
+            <div className="py-5 text-sm text-slate-500">
+              No campaigns saved in Neon PostgreSQL yet. Click{' '}
+              <span className="font-semibold text-slate-700">New Campaign</span> to
+              create your first persisted brief.
+            </div>
+          )}
+
+          {campaigns.map((campaign) => {
+            const isConfirming = confirmDeleteId === campaign.id
+            const isDeleting = deletingCampaignId === campaign.id
+
+            return (
+              <div
+                key={campaign.id}
+                className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-sm font-semibold text-slate-900">
+                      {campaign.name}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                      Saved in Neon
+                    </span>
+                    {campaign.mlPrediction && (
+                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                        ML: {campaign.mlPrediction.predicted_likes} likes ·{' '}
+                        {campaign.mlPrediction.predicted_comments} comments
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {campaign.category} · {campaign.objective} · {campaign.creatorType}{' '}
+                    creators · {campaign.duration}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="mr-1 text-sm font-semibold text-slate-900 tabular-nums">
+                    {formatINR(campaign.budgetInr)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onViewCampaign(campaign.id)}
+                    className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600"
+                  >
+                    Open Summary
+                  </button>
+
+                  {onDeleteCampaign &&
+                    (isConfirming ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={async () => {
+                            await onDeleteCampaign(campaign.id)
+                            setConfirmDeleteId(null)
+                          }}
+                          className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-60"
+                        >
+                          {isDeleting ? 'Deleting...' : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(campaign.id)}
+                        className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
+                      >
+                        Delete
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )
+          })}
 
           {SAMPLE_ACTIVITY_ITEMS.map((sample) => (
             <div

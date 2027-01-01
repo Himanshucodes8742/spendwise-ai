@@ -1,5 +1,21 @@
 const CAMPAIGNS_STORAGE_KEY = 'spendwise_ai_campaigns_v1'
 const ACTIVE_CAMPAIGN_KEY = 'spendwise_ai_active_campaign_id_v1'
+const UI_PREFS_STORAGE_KEY = 'spendwise_ai_campaign_ui_prefs_v1'
+const MIGRATION_STATE_KEY = 'spendwise_ai_neon_migration_v1'
+
+export const CATEGORY_OPTIONS = [
+  'D2C Skincare & Beauty',
+  'Consumer Tech & Audio',
+  'Health & Nutrition',
+  'Fashion & Apparel',
+  'FinTech & Payments',
+  'Food & Beverage',
+  'EdTech & Learning',
+  'SaaS & Productivity',
+  'Other',
+]
+
+export const OBJECTIVE_OPTIONS = ['Awareness', 'Engagement', 'Conversions']
 
 export function formatINR(amount) {
   const numeric = Number(amount)
@@ -45,6 +61,62 @@ export function saveActiveCampaignId(id) {
     } else {
       localStorage.removeItem(ACTIVE_CAMPAIGN_KEY)
     }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadCampaignUiPrefs() {
+  try {
+    const raw = localStorage.getItem(UI_PREFS_STORAGE_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+export function saveCampaignUiPref(campaignId, prefs) {
+  if (!campaignId) return
+  try {
+    const current = loadCampaignUiPrefs()
+    current[campaignId] = { ...(current[campaignId] || {}), ...prefs }
+    localStorage.setItem(UI_PREFS_STORAGE_KEY, JSON.stringify(current))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function removeCampaignUiPref(campaignId) {
+  if (!campaignId) return
+  try {
+    const current = loadCampaignUiPrefs()
+    delete current[campaignId]
+    localStorage.setItem(UI_PREFS_STORAGE_KEY, JSON.stringify(current))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadMigrationState() {
+  try {
+    const raw = localStorage.getItem(MIGRATION_STATE_KEY)
+    if (!raw) return { migratedMap: {}, failedItems: [], completed: false }
+    const parsed = JSON.parse(raw)
+    return {
+      migratedMap: parsed?.migratedMap && typeof parsed.migratedMap === 'object' ? parsed.migratedMap : {},
+      failedItems: Array.isArray(parsed?.failedItems) ? parsed.failedItems : [],
+      completed: Boolean(parsed?.completed),
+    }
+  } catch {
+    return { migratedMap: {}, failedItems: [], completed: false }
+  }
+}
+
+export function saveMigrationState(state) {
+  try {
+    localStorage.setItem(MIGRATION_STATE_KEY, JSON.stringify(state))
   } catch {
     // Ignore storage errors
   }

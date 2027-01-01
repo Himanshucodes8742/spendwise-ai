@@ -26,6 +26,8 @@ from services.gemini_service import (
     GeminiRateLimitError,
     GeminiServiceError,
     GeminiTimeoutError,
+    GeminiUnavailableError,
+    GeminiValidationError,
 )
 
 router = APIRouter(prefix="/api/campaigns", tags=["Campaigns"])
@@ -205,7 +207,12 @@ def run_and_persist_analysis(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail=str(exc),
         ) from exc
-    except GeminiServiceError as exc:
+    except GeminiUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except (GeminiValidationError, GeminiServiceError) as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=str(exc),

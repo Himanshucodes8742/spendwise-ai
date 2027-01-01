@@ -127,14 +127,33 @@ def create_ai_analysis_for_campaign(
         sponsored=prediction.sponsored,
         predicted_likes=prediction.predicted_likes,
         predicted_comments=prediction.predicted_comments,
+        portfolio_summary=payload.portfolio_summary,
     )
+    campaign_uuid = campaign.id
+    prediction_uuid = prediction.id
+
+    # Release the Neon DB connection before waiting on external Gemini HTTP latency
+    db.close()
+
     ai_response = gemini_service.analyze_campaign(ai_request)
 
+    persisted_analysis_json = ai_response.analysis.model_dump()
+    if ai_response.content_intelligence is not None:
+        persisted_analysis_json["content_intelligence"] = ai_response.content_intelligence
+    if ai_response.portfolio_summary is not None:
+        persisted_analysis_json["portfolio_evidence"] = ai_response.portfolio_summary
+    persisted_analysis_json["llm_attribution"] = {
+        "provider_used": ai_response.provider_used,
+        "model_used": ai_response.model_used,
+        "fallback_used": ai_response.fallback_used,
+        "fallback_reason": ai_response.fallback_reason,
+    }
+
     analysis_record = AIAnalysis(
-        campaign_id=campaign.id,
-        ml_prediction_id=prediction.id,
+        campaign_id=campaign_uuid,
+        ml_prediction_id=prediction_uuid,
         gemini_model=ai_response.model_used,
-        analysis_json=ai_response.analysis.model_dump(),
+        analysis_json=persisted_analysis_json,
         decision_council_json=[
             item.model_dump() for item in ai_response.decision_council
         ],

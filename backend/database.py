@@ -69,7 +69,7 @@ def get_engine() -> Engine:
             pool_recycle=300,
             pool_size=5,
             max_overflow=5,
-            connect_args={"prepare_threshold": None},
+            connect_args={"prepare_threshold": None, "connect_timeout": 5},
         )
     return _engine
 

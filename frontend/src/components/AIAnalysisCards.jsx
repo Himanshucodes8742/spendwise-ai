@@ -1,3 +1,4 @@
+import { formatAIProviderLabel } from '../utils/api'
 import { SparklesIcon } from './Icons'
 
 export function MLContextBanner({ mlContext }) {
@@ -40,7 +41,15 @@ export function MLContextBanner({ mlContext }) {
 
 export function StrategicIntelligenceGrid({ aiAnalysis }) {
   if (!aiAnalysis?.analysis) return null
-  const { analysis, model_used: modelUsed, disclaimer } = aiAnalysis
+  const {
+    analysis,
+    model_used: modelUsed,
+    provider_used: providerUsed = 'gemini',
+    fallback_used: fallbackUsed = false,
+    fallback_reason: fallbackReason = null,
+    disclaimer,
+  } = aiAnalysis
+  const providerLabel = formatAIProviderLabel(providerUsed)
 
   const narrativeCards = [
     { title: 'Campaign Strategy', body: analysis.campaign_strategy },
@@ -56,12 +65,28 @@ export function StrategicIntelligenceGrid({ aiAnalysis }) {
         <div className="flex items-center gap-2">
           <SparklesIcon className="h-4 w-4 text-indigo-600" />
           <h3 className="text-sm font-semibold text-slate-900">
-            Gemini-Generated Strategic Recommendations
+            AI-Generated Strategic Recommendations
           </h3>
         </div>
-        <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
-          Gemini AI · {modelUsed}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {fallbackUsed && (
+            <span
+              title={fallbackReason ? `Fallback trigger: ${fallbackReason}` : undefined}
+              className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800"
+            >
+              Fallback Active
+            </span>
+          )}
+          <span
+            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+              providerUsed === 'groq'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-violet-200 bg-violet-50 text-violet-700'
+            }`}
+          >
+            {providerLabel} · {modelUsed}
+          </span>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

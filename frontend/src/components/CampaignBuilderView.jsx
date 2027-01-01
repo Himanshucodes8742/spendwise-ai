@@ -71,7 +71,13 @@ const EMPTY_FORM = {
   instructions: '',
 }
 
-export default function CampaignBuilderView({ initialCampaign, onSubmitCampaign, onCancel }) {
+export default function CampaignBuilderView({
+  initialCampaign,
+  onSubmitCampaign,
+  onCancel,
+  saving = false,
+  saveError = '',
+}) {
   const [form, setForm] = useState(() =>
     initialCampaign
       ? {
@@ -126,6 +132,11 @@ export default function CampaignBuilderView({ initialCampaign, onSubmitCampaign,
         instructions: initialCampaign.instructions || '',
       })
       setMlPrediction(initialCampaign.mlPrediction || null)
+      setErrors({})
+      setSubmitAttempted(false)
+    } else {
+      setForm(EMPTY_FORM)
+      setMlPrediction(null)
       setErrors({})
       setSubmitAttempted(false)
     }
@@ -197,6 +208,7 @@ export default function CampaignBuilderView({ initialCampaign, onSubmitCampaign,
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (saving) return
     setSubmitAttempted(true)
 
     const validationErrors = validate(form)
@@ -206,7 +218,7 @@ export default function CampaignBuilderView({ initialCampaign, onSubmitCampaign,
     }
 
     onSubmitCampaign({
-      id: initialCampaign?.id || `cmp_${Date.now()}`,
+      id: initialCampaign?.id || null,
       name: form.name.trim(),
       category: form.category.trim(),
       description: form.description.trim(),
@@ -220,7 +232,6 @@ export default function CampaignBuilderView({ initialCampaign, onSubmitCampaign,
       mlPrediction,
       riskPreference: form.riskPreference,
       instructions: form.instructions.trim(),
-      updatedAt: new Date().toISOString(),
     })
   }
 
@@ -664,22 +675,48 @@ export default function CampaignBuilderView({ initialCampaign, onSubmitCampaign,
           </div>
         </section>
 
+        {saveError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
+          >
+            {saveError}
+          </div>
+        )}
+
         {/* Submit Actions */}
         <div className="flex flex-col-reverse justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:flex-row sm:items-center">
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            disabled={saving}
+            className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Back to Dashboard
           </button>
 
           <button
             type="submit"
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+            disabled={saving}
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span>Save &amp; View Campaign Summary</span>
-            <ArrowRightIcon className="h-4 w-4" />
+            {saving ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <span>
+                  {initialCampaign ? 'Updating in Neon...' : 'Saving to Neon...'}
+                </span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {initialCampaign
+                    ? 'Update & View Campaign Summary'
+                    : 'Save & View Campaign Summary'}
+                </span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </>
+            )}
           </button>
         </div>
       </form>
